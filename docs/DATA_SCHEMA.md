@@ -3,8 +3,9 @@
 - **Version:** 1.1
 - **Status:** Approved development contract
 - **Last updated:** 2026-12-17
-- **Primary owners:** Vaishnav Sunil Nair and Kawshik Anand
-- **Agent integration:** Gautam P M
+- **Project coordinator:** Vaishnav Sunil Nair
+- **Primary owners:** Vaishnav Sunil Nair (data engineering) and Gautam P M (ML/evaluation)
+- **Agent integration:** Kawshik Anand
 
 > Schema examples use placeholder values for illustration only. They are not real observations, measurements, or model outputs.
 
@@ -601,25 +602,27 @@ The preprocessing pipeline must preserve original quality information. Any imput
 
 ## 11. Data ownership
 
-Kawshik:
+Vaishnav:
 - Data ingestion
 - Source adapters
 - Data validation
 - Preprocessing
 - Feature engineering
 - Dataset provenance
+- Canonical datasets and manifests
 
-Vaishnav:
+Kawshik:
+- Evidence references
+- Agent input/output structures
+- Evidence verification
+- Hypothesis and report integration
+
+Gautam:
 - Model input requirements
 - Feature selection
 - Experimental dataset preparation
 - Model evaluation
 - Scientific validation
-
-Gautam:
-- Evidence references
-- Agent input/output structures
-- Hypothesis and report integration
 
 ## 12. Important implementation constraints
 

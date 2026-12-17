@@ -3,9 +3,10 @@
 - **Version:** 1.1
 - **Status:** Approved development contract
 - **Last updated:** 2026-12-17
-- **Backend owner:** Kawshik Anand
-- **Agent integration owner:** Gautam P M
-- **Frontend integration owner:** Vaishnav Sunil Nair
+- **Project coordinator:** Vaishnav Sunil Nair
+- **Backend owner:** Vaishnav Sunil Nair
+- **Agent integration owner:** Kawshik Anand
+- **Frontend integration owner:** Gautam P M
 
 > Payload examples in this document illustrate schema structure with placeholder values. They are not real observations, model results, or evidence.
 
@@ -540,18 +541,18 @@ Agents must:
 
 ## 6. Ownership
 
-Kawshik:
+Vaishnav:
 - FastAPI endpoints
 - Request validation
 - API orchestration
 - Error handling
 
-Gautam:
+Kawshik:
 - Agent input/output interfaces
 - Agent execution results
 - Evidence verification integration
 
-Vaishnav:
+Gautam:
 - Frontend consumption
 - User-facing response presentation
 - Investigation status and report interfaces

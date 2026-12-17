@@ -52,6 +52,14 @@ See [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for the ful
 - docs: Project documentation
 - infra: AWS infrastructure
 
+## Team Roles
+
+- **Vaishnav Sunil Nair** — Project Coordinator & Backend, Data Engineering and AWS Integration Lead: `services/api/`, `ml/data_processing/`, `ml/feature_engineering/`, `data/`, `infra/`, `scripts/`.
+- **Kawshik Anand** — Agentic AI & AWS Bedrock Lead: `agents/`.
+- **Gautam P M** — Frontend, ML Research & Evaluation Lead: `apps/web/`, `ml/baselines/`, `ml/graph_model/`, `ml/evaluation/`, `research/`.
+
+Ownership means primary responsibility, not exclusive permission to modify files. Vaishnav leads overall project coordination; technical decisions remain with the relevant domain owner. Integration, testing and documentation review are shared responsibilities. See [TEAM.md](TEAM.md).
+
 ## Data Policy
 
 - Raw, intermediate, processed, large, and generated datasets remain outside Git.

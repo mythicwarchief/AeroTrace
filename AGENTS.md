@@ -16,6 +16,14 @@ real environmental observations, scientific models and agentic AI.
 
 Keep frontend, backend, scientific modelling and agent workflows modular.
 
+## Team Ownership
+
+- **Vaishnav Sunil Nair** — Project Coordinator & Backend, Data Engineering and AWS Integration Lead: `services/api/`, `ml/data_processing/`, `ml/feature_engineering/`, `data/`, `infra/`, `scripts/`.
+- **Kawshik Anand** — Agentic AI & AWS Bedrock Lead: `agents/`.
+- **Gautam P M** — Frontend, ML Research & Evaluation Lead: `apps/web/`, `ml/baselines/`, `ml/graph_model/`, `ml/evaluation/`, `research/`.
+
+Ownership means primary responsibility, not exclusive permission to modify files. Vaishnav leads overall project coordination, including roadmap, deliverables, cross-team integration and final submission readiness. Technical decisions remain with the relevant domain owner. Integration, testing and documentation review are shared responsibilities. See `TEAM.md`.
+
 ## Scientific Integrity
 
 - Never fabricate environmental measurements.
