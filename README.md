@@ -1,4 +1,3 @@
-@'
 # AeroTrace
 
 ### Physics-Constrained, Uncertainty-Aware Agentic Atmospheric Forensics
@@ -45,8 +44,3 @@ machine learning, atmospheric transport analysis and evidence-driven AI agents.
 6. Evaluate models against credible baselines.
 7. Keep numerical scientific calculations outside LLM reasoning.
 8. Maintain a reproducible and testable codebase.
-
-## Current Status
-
-Initial repository setup.
-'@ | Set-Content README.md

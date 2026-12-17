@@ -1,4 +1,3 @@
-@'
 # AeroTrace - Development Instructions
 
 ## Project Identity
@@ -69,6 +68,3 @@ Before implementing a major feature:
 4. Implement incrementally.
 5. Run relevant tests.
 6. Report files changed and test results.
-
-Do not replace working functionality unnecessarily.
-'@ | Set-Content AGENTS.md
