@@ -1,7 +1,7 @@
 # AeroTrace
 ## Team Charter and Responsibility Allocation
 
-**Project:** Physics-Constrained, Uncertainty-Aware Agentic Atmospheric Forensics  
+**Project:** Physics-Informed, Uncertainty-Aware Agentic Atmospheric Forensics  
 **Event:** AWS Winter Hacks 2026  
 **Team size:** 3  
 **Version:** 1.0  

@@ -1,4 +1,3 @@
-@'
 # Python
 __pycache__/
 *.py[cod]
@@ -20,13 +19,32 @@ build/
 *.pem
 *.key
 
-# Data: raw and generated datasets
+# Data: raw, intermediate and generated datasets stay outside Git
 data/raw/*
 data/interim/*
 data/processed/*
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
+
+# Sample data policy:
+# Only .gitkeep, README.md and explicitly whitelisted small fixtures are tracked.
+# Raw, large or generated sample files remain outside Git. See data/sample/README.md.
+data/sample/*
+!data/sample/.gitkeep
+!data/sample/README.md
+
+# Common large scientific data formats
+*.nc
+*.nc4
+*.grib
+*.grib2
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.tif
+*.tiff
 
 # ML artefacts
 *.pt
@@ -48,4 +66,3 @@ Thumbs.db
 
 # Logs
 *.log
-'@ | Set-Content .gitignore
