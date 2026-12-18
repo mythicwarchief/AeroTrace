@@ -1,0 +1,1 @@
+"""AeroTrace FastAPI application package."""

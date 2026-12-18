@@ -27,6 +27,11 @@ data/processed/*
 !data/interim/.gitkeep
 !data/processed/.gitkeep
 
+# Metadata: generated run manifests and ingestion job records stay outside Git
+data/metadata/*
+!data/metadata/.gitkeep
+!data/metadata/README.md
+
 # Sample data policy:
 # Only .gitkeep, README.md and explicitly whitelisted small fixtures are tracked.
 # Raw, large or generated sample files remain outside Git. See data/sample/README.md.

@@ -1,0 +1,25 @@
+# Backend runtime dependencies for the AeroTrace API and data ingestion.
+# Install into the existing virtual environment:
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Web framework and ASGI server (backend owner: Vaishnav).
+fastapi>=0.115,<1.0
+uvicorn>=0.30,<1.0
+
+# HTTP client used for OpenAQ v3 API access.
+httpx>=0.27,<1.0
+
+# Request/response models and settings validation.
+pydantic>=2.7,<3.0
+
+# Timezone database required by zoneinfo on Windows.
+tzdata>=2024.1
+
+# Copernicus CDS API client used to request ERA5 reanalysis (backend owner: Vaishnav).
+cdsapi>=0.7,<1.0
+
+# NetCDF reader for the ERA5 files returned by the CDS API.
+netCDF4>=1.7,<2.0
+
+# Numerical arrays for ERA5/FIRMS normalisation and deterministic diagnostics.
+numpy>=2.0,<3.0

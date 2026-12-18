@@ -86,8 +86,10 @@ Field requirements:
 - `original_value` and `original_unit`: value and unit exactly as retrieved before any conversion; retain full available precision. If the source omits a unit, set `original_unit` to `null`, apply `unit_missing`, and mark the record appropriately.
 - `value` and `unit`: canonical value and unit after documented conversion. If no conversion is applied, they equal the original values.
 - `averaging_duration_seconds`: duration of the averaging interval in seconds, or `null` for instantaneous/unknown averaging. Do not assume all sources or records are hourly.
+- `aggregation`: optional explicit source aggregation label (`"hourly"` for OpenAQ `/hours` hourly aggregates, `"raw"` for individual OpenAQ `/measurements` records, or `null` when unknown/not applicable). It complements `timestamp_semantics="period_end"` and `averaging_duration_seconds`; it does not replace them.
 - `quality`: required quality object using the status and flag taxonomy in Section 10; preserve original source flags in `source_quality_flags`.
 - `provenance`: required provenance object including dataset name, `source_record_id` (source identifier or deterministic composite, or `null` only for a missing expected source record), `ingestion_run_id`, `retrieved_at`, `processing_version`, `source_url` when available, and licence/attribution reference.
+- Optional `source_coverage` and `source_summary`: verbatim source aggregate coverage and summary objects when supplied (for example OpenAQ `/hours` expected/observed counts and summary statistics). They are audit metadata for an aggregate value, not individual raw measurements; canonical `quality` still uses the derived coverage percentage. Both are `null` when the source does not supply them. For OpenAQ hourly aggregates, canonical `value` is the API record's `value` field; `source_summary.avg` is retained verbatim only in `source_summary` and is not substituted for `value` even when the two differ slightly. `source_coverage` bounds (such as `datetimeTo.utc`) can end before the nominal hourly period end when upstream coverage describes only the sub-period actually averaged; preserve those bounds verbatim and do not rewrite the observation timestamp or coverage bounds.
 
 Required fields:
 - `observation_id`
@@ -647,7 +649,188 @@ This is version 1.1 of the canonical schema.
 
 Field availability, source-specific metadata and final data types must be validated against actual CPCB/OpenAQ, ERA5, FIRMS, optional Sentinel-5P and conditional HYSPLIT datasets before production implementation.
 
+## 14. Atmospheric integration and deterministic analysis (implemented in Task 02)
+
+This section documents the schemas implemented for the atmospheric data-integration milestone. They extend the canonical model in Sections 2–6 without collapsing direct observations, reanalysis, derived metrics and interpretation into a single value type.
+
+### 14.1 Meteorological reanalysis (ERA5)
+
+`MeteorologicalObservation` represents one reanalysis value for one variable, one grid cell and one UTC hour:
+
+```json
+{
+  "meteorological_observation_id": "met_001",
+  "data_nature": "reanalysed",
+  "dataset": "reanalysis-era5-single-levels",
+  "provider": "Copernicus CDS / ERA5",
+  "variable": "wind_u_10m",
+  "source_variable_name": "10m_u_component_of_wind",
+  "timestamp": "2026-12-15T00:00:00Z",
+  "timestamp_semantics": "instantaneous",
+  "source_timestamp_numeric": 1765756800.0,
+  "source_time_units": "seconds since 1970-01-01 00:00:00",
+  "grid_cell": {
+    "grid_cell_id": "grid_28.500_77.000",
+    "latitude": 28.5,
+    "longitude": 77.0,
+    "resolution_degrees": 0.25
+  },
+  "value": 2.1,
+  "unit": "m/s",
+  "original_value": 2.1,
+  "original_unit": "m s**-1",
+  "averaging_duration_seconds": null,
+  "quality": {"status": "valid", "flags": [], "source_quality_flags": []},
+  "provenance": {
+    "dataset": "reanalysis-era5-single-levels",
+    "source_record_id": null,
+    "ingestion_run_id": "era5_run_001",
+    "retrieved_at": "2026-12-17T09:00:00Z",
+    "processing_version": "1.1",
+    "source_url": null,
+    "licence": "Copernicus licence recorded in run manifest"
+  }
+}
+```
+
+- `data_nature` is always `reanalysed`. ERA5 is a model/data-assimilation product, not a direct ground-station measurement, and must never be presented as an observation of a specific monitor.
+- Canonical variables are `wind_u_10m` (m/s), `wind_v_10m` (m/s), `temperature_2m` (K), `boundary_layer_height` (m) and `surface_pressure` (Pa). Source variable names and original units are retained separately.
+- NetCDF fill values and absent variables are preserved as `null`/missing with warnings. No value is invented, interpolated or zero-filled.
+- `MeteorologicalObservationStoreFile` stores the standardised output of one ingestion run: `run_id`, `dataset`, `product_type`, `region`, `bbox`, `requested_start`, `requested_end`, `retrieved_at`, `data_nature`, `grid_resolution_degrees`, `latitudes`, `longitudes`, `variables`, `units`, `source_metadata`, `warnings`, `coverage` and `observations`.
+- Raw ERA5 files are written under `data/raw/era5/<run_id>/`; standardised stores under `data/processed/era5/`; run manifests under `data/metadata/era5/runs/`.
+- A previously downloaded ERA5 NetCDF file can be ingested offline with `ERA5Ingestion.ingest(..., local_file=path)` or the CLI `--era5-file PATH`. In that mode no CDS client is called, the file is copied into the normal raw run directory after NetCDF readability validation, and the manifest and store `source_metadata.acquisition` record `acquisition_mode: "local_file"`, original filename, size, SHA-256, file modification time and local processing time. The full local path is not stored; `retrieved_at` is explicitly labelled as local processing time rather than the original CDS download time.
+
+### 14.2 Fire detections (NASA FIRMS)
+
+`FireDetection` represents one satellite-detected thermal anomaly:
+
+```json
+{
+  "fire_detection_id": "fire_001",
+  "data_nature": "observed",
+  "source": "NASA FIRMS",
+  "provider": "NASA FIRMS",
+  "product": "VIIRS_SNPP_NRT",
+  "satellite": "N",
+  "instrument": "VIIRS",
+  "timestamp": "2026-12-15T06:42:00Z",
+  "timestamp_semantics": "instantaneous",
+  "source_acquisition_date": "2026-12-15",
+  "source_acquisition_time": "0642",
+  "source_timestamp_text": "2026-12-15 0642",
+  "source_timestamp_timezone": "UTC",
+  "location": {"latitude": 28.71, "longitude": 77.12},
+  "confidence_raw": "nominal",
+  "confidence_numeric": null,
+  "confidence_category": "nominal",
+  "fire_radiative_power_mw": 12.4,
+  "brightness_temperature_k": 331.2,
+  "daynight": "D",
+  "scan": 0.39,
+  "track": 0.36,
+  "units": {"fire_radiative_power_mw": "MW", "brightness_temperature_k": "K"},
+  "source_fields": {"acq_date": "2026-12-15", "acq_time": "0642"},
+  "quality": {"status": "valid", "flags": [], "source_quality_flags": []},
+  "provenance": {
+    "dataset": "nasa-firms-viirs_snpp_nrt",
+    "source_record_id": "VIIRS_SNPP_NRT:2026-12-15:0642:28.7100:77.1200:N:VIIRS",
+    "ingestion_run_id": "firms_run_001",
+    "retrieved_at": "2026-12-17T09:00:00Z",
+    "processing_version": "1.1",
+    "source_url": "https://firms.modaps.eosdis.nasa.gov/api/area/",
+    "licence": "NASA FIRMS data use policy/attribution (recorded_in_manifest)",
+    "source_parameter_name": "VIIRS_SNPP_NRT"
+  }
+}
+```
+
+- MODIS numeric confidence and VIIRS categorical confidence are preserved as supplied. No project-specific confidence cut-offs are invented.
+- Source acquisition date/time text, latitude/longitude, FRP, brightness temperature and source fields are retained. The FIRMS map key is never written to stores, manifests, raw responses or error messages.
+- A detection is evidence of a thermal anomaly only. It is not proof that the fire contributed to surface PM2.5 at any station, and overlap/proximity metrics do not establish causation.
+- Raw FIRMS responses are written under `data/raw/firms/<run_id>/`; normalised detections are merged into `data/processed/firms/detections.json`; run manifests are under `data/metadata/firms/runs/`.
+- Empty or no-data API responses produce zero detections with explicit warnings, not a claim that no fires occurred outside the queried product/time/area coverage.
+
+### 14.3 Structured investigation dataset
+
+`InvestigationDataset` is the reproducible input to deterministic analysis:
+
+- Identity and scope: `dataset_id`, `region`, `bbox`, `start_time`, `end_time`, `generated_at`.
+- Sources: `sources_requested`, `source_status` (`available`, `unavailable`, `not_requested`, `failed`), `source_notes`, `ingestion_run_ids`, `station_ids`.
+- Records: `air_quality_observations` (canonical `Observation`), `meteorological_observations`, `fire_detections`.
+- Coverage and freshness: `coverage` keyed by `openaq_pm25`, `era5`, `firms`; `data_freshness`.
+- Alignment: one `TemporalAlignmentSlot` per UTC hour in the window with explicit valid/invalid counts, ERA5 expected/observed grid-cell counts and fire detection IDs. Empty lists and zero counts mean absent data, never zero concentrations.
+- `provenance` and `limitations` describe how the dataset was assembled and what it cannot support.
+
+All records are filtered to the requested UTC window and WGS84 bounding box. Duplicate IDs across stores are de-duplicated. Unsupported source names and empty source lists are rejected rather than silently ignored. Missing sources remain missing and are reported in `source_status` and coverage.
+
+PM2.5 coverage is counted at station-hour level: a station-hour is observed only when a quality-`valid` record with a non-null value exists. A station-hour with a record present but unusable (for example suspect, invalid or null value) is `quality_rejected`; a station-hour with no record is `source_missing`. `DataCoverage.gaps` is a regional hourly summary: contiguous UTC hours with the same reason are grouped, `missing_records` counts the missing station-hours in that interval, and gap intervals with different reasons may overlap on the same hour when stations differ. Across gaps, `sum(missing_records)` reconciles with `DataCoverage.missing_records`, and `expected_records = observed_records + missing_records` and `completeness = observed_records / expected_records` whenever expected count is known.
+
+### 14.4 Deterministic analysis result
+
+`AnalysisResult` contains `analysis_id`, `dataset_id`, `region`, `bbox`, `start_time`, `end_time`, `generated_at`, `analysis_version`, `source_references`, `metrics`, `episodes`, `evidence`, `hypothesis_evidence_summaries`, `data_coverage`, `data_freshness`, `limitations` and `provenance`.
+
+Every `AnalysisMetric` includes:
+
+- `metric_id`, `metric_name`, `value` (scalar or `null`) and `unit`;
+- `time_window` and `spatial_scope`;
+- `input_references` (observation, meteorological, fire or metadata IDs actually used);
+- `calculation_method` and `method_version`;
+- `missing_data_limitations`;
+- `provenance` (tool name/version, computation time, parameters, source datasets, ingestion run IDs);
+- `evidence_id` linking to an `EvidenceRecord`, optional `series` and `details`.
+
+A missing value is `null` with a missing-data limitation. Non-finite values are rejected or reported as missing; they are never replaced with zero.
+
+Implemented metric names:
+
+| Group | Metric names |
+| --- | --- |
+| PM2.5 completeness and episodes | `pm25_data_completeness`, `pm25_screening_episode`, `pm25_episode_count` |
+| PM2.5 trends | `pm25_regional_linear_trend`, `pm25_regional_mean_hourly`, `station_pm25_linear_trend` |
+| ERA5 completeness and wind | `era5_data_completeness`, `era5_mean_wind_speed`, `era5_mean_wind_direction` |
+| Boundary layer and stagnation | `boundary_layer_height_mean`, `boundary_layer_height_min`, `boundary_layer_height_max`, `ventilation_coefficient_mean`, `stagnation_low_wind_fraction`, `stagnation_shallow_boundary_layer_fraction`, `stagnation_cooccurrence_fraction` |
+| Fire evidence | `fire_detection_count`, `fire_detection_nearest_station_distance_km`, `fire_detections_within_proximity_radius`, `fire_detection_episode_overlap_count`, `fire_detection_proximate_episode_overlap_count` |
+
+Wind direction is reported in meteorological convention as `degrees_from_north` (direction the wind blows **from**), computed from ERA5 u/v components. Episode screening uses the documented configurable threshold; `severity` remains `null` and no regulatory compliance or calibrated probability is claimed.
+
+`DetectedEpisode` records `start_time`, `end_time`, `duration_hours`, `threshold_value`, `threshold_unit`, `minimum_affected_stations`, `affected_station_ids`, `observation_ids`, `peak_hourly_station_count` and `evidence_id`. `severity` is always `null`.
+
+`provenance.source_datasets` lists only sources that were both requested and locally available for the dataset (`source_status="available"`); sources that were not requested, unavailable or failed are omitted as contributing sources. Per-metric provenance continues to name the source dataset family appropriate to each metric. Limitations and conditional hypothesis rationales explicitly distinguish `not_requested`, `unavailable` and failed sources without implying observations or detections exist.
+
+`HypothesisEvidenceSummary` currently reports `outcome="inconclusive"` with `confidence=null`, lists context evidence IDs and explicit `missing_evidence`, and never promotes simple co-occurrence, proximity or overlap into a supported causal claim. Rationale text is conditional on source availability: when ERA5 or FIRMS was not requested, unavailable or failed, the summary states that the corresponding influence cannot be evaluated from that evidence and does not imply fire detections exist. The `heuristic_rubric_v1` placeholder remains pending an operational definition and team review.
+
+### 14.5 Configurable screening thresholds
+
+Defaults are operational screening values, configurable through `AnalysisConfig`, the API request body or environment variables. They are not universal scientific thresholds:
+
+| Parameter | Default | Rationale / limitation |
+| --- | --- | --- |
+| `pm25_episode_threshold_ugm3` | 60.0 | The CPCB 24-hour PM2.5 standard is reused only as a configurable hourly screening threshold, not as a compliance determination or severity label. |
+| `min_affected_stations` | 1 | Minimum stations per hour for episode screening; configurable. |
+| `low_wind_threshold_ms` | 2.0 | Operational low-wind screening parameter; not a universal scientific threshold. |
+| `shallow_boundary_layer_threshold_m` | 500.0 | Operational shallow-boundary-layer screening parameter; not a universal scientific threshold. |
+| `fire_proximity_radius_km` | 100.0 | Screening radius only; it is not a smoke-transport or dispersion model and does not establish source contribution. |
+
+### 14.6 Storage layout
+
+- Raw source responses: `data/raw/era5/<run_id>/`, `data/raw/firms/<run_id>/`.
+- Standardised source stores: `data/processed/era5/`, `data/processed/firms/`.
+- Investigation datasets: `data/processed/investigation_datasets/<dataset_id>.json`.
+- Analysis results: `data/processed/analysis/<analysis_id>.json`.
+- Run metadata: `data/metadata/era5/runs/`, `data/metadata/firms/runs/`, `data/metadata/investigation_datasets/`, `data/metadata/analysis/runs/`.
+
+### 14.7 OpenAQ v3 sensor discovery and hourly aggregates
+
+- Location discovery prefers the `sensors` array embedded in `GET /v3/locations/{location_id}` detail responses. The separate `GET /v3/locations/{location_id}/sensors` collection endpoint is used only as a fallback when embedded sensors are absent, empty or yield no usable sensor records; the fallback is recorded as a warning and in run counts.
+- Measurement ingestion defaults to hourly aggregate retrieval via `GET /v3/sensors/{sensor_id}/hours` (`aggregation="hourly"`, provenance dataset `openaq-v3-hours`). The raw `/measurements` resource remains available to internal callers as `aggregation="raw"` (provenance dataset `openaq-v3-measurements`).
+- `Observation.timestamp` for hourly aggregates is the UTC `period.datetimeTo` bound, with `timestamp_semantics="period_end"` and `averaging_duration_seconds` derived from the period bounds/interval. The `value` is the source hourly aggregate mean, not an individual raw measurement. Canonical `value` always remains the OpenAQ record's `value` field; `summary.avg` is retained verbatim in `source_summary` and is not substituted for `value` when they differ.
+- Source coverage and summary objects are preserved verbatim in `source_coverage` and `source_summary`; derived coverage status is still applied through the existing quality flags. Source coverage bounds such as `datetimeTo.utc` may end before the nominal hourly period end when only a sub-period of the hour was averaged; they are preserved as supplied rather than rewritten to the period end.
+- Measurement run manifests include additive structured `sensor_results` diagnostics with `sensor_id`, `source_sensor_id`, `station_id`, `status` (`observations_created`, `empty`, `no_valid_records`, `failed` or `station_missing`), `pages_fetched`, `records_fetched`, `observations_created`, `records_rejected`, `duplicates_skipped` and `error`. A successful HTTP response with zero records is recorded as `status="empty"` with `error=null` and does not fail the run; request failures are recorded as `status="failed"` with structured error details. Run counts include `sensors_with_observations`, `sensors_empty` and `sensors_no_valid_records`.
+- Raw OpenAQ pages are saved under `data/raw/openaq/` (including `locations/`, `hours/` and fallback `sensors/` pages); run manifests are written under `data/metadata/openaq/runs/`.
+
 ## Change log
 
+- **1.1 (2026-12-18, OpenAQ discovery and hourly aggregate additions):** Documented optional `source_coverage`/`source_summary` observation fields and OpenAQ v3 embedded-sensor discovery with `/hours` aggregate timestamp, provenance and storage semantics. Existing schema sections were extended additively.
+- **1.1 (2026-12-17, Task 02 atmospheric integration additions):** Additively documented implemented ERA5 reanalysis, NASA FIRMS fire-detection, structured investigation dataset and deterministic analysis result schemas; listed implemented metric names, configurable screening thresholds with rationale and storage layout. No existing schema sections were removed or rewritten.
 - **1.1 (2026-12-17):** Added original value/unit, averaging duration, source record identifier, provider and source station identifiers, ingestion/run identifier, complete trajectory configuration/provenance, evidence-to-claim references and verification metadata, quality flag taxonomy, qualitative evidence strength methodology, and explicit confidence calibration rules; renamed hypothesis status to outcome; updated episode detection metadata and data policy constraints; removed malformed shell wrapper text.
 - **1.0:** Initial canonical schema.

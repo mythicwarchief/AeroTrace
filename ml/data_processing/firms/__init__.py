@@ -1,0 +1,51 @@
+"""NASA FIRMS active-fire detection integration."""
+
+from .client import (
+    DEFAULT_FIRMS_BASE_URL,
+    DEFAULT_FIRMS_PRODUCTS,
+    FIRMS_PRODUCT_METADATA,
+    SUPPORTED_FIRMS_PRODUCTS,
+    MAX_FIRMS_DAY_RANGE,
+    FIRMSAuthenticationError,
+    FIRMSClient,
+    FIRMSConfigurationError,
+    FIRMSError,
+    FIRMSRateLimitError,
+    FIRMSRequestError,
+    FIRMSResponse,
+    FIRMSResponseError,
+    FIRMSServerError,
+    validate_firms_product,
+)
+from .ingestion import (
+    FIRMSIngestion,
+    FIRMSIngestionConfig,
+    FIRMSIngestionError,
+    FIRMSIngestionOutcome,
+    parse_availability_dates,
+    resolve_products,
+)
+
+__all__ = [
+    "DEFAULT_FIRMS_BASE_URL",
+    "DEFAULT_FIRMS_PRODUCTS",
+    "FIRMS_PRODUCT_METADATA",
+    "SUPPORTED_FIRMS_PRODUCTS",
+    "MAX_FIRMS_DAY_RANGE",
+    "FIRMSAuthenticationError",
+    "FIRMSClient",
+    "FIRMSConfigurationError",
+    "FIRMSError",
+    "FIRMSIngestion",
+    "FIRMSIngestionConfig",
+    "FIRMSIngestionError",
+    "FIRMSIngestionOutcome",
+    "FIRMSRateLimitError",
+    "FIRMSRequestError",
+    "FIRMSResponse",
+    "FIRMSResponseError",
+    "FIRMSServerError",
+    "parse_availability_dates",
+    "resolve_products",
+    "validate_firms_product",
+]

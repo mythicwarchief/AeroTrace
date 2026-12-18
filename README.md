@@ -81,6 +81,104 @@ Ownership means primary responsibility, not exclusive permission to modify files
 9. Use "physics-informed" until physical constraints are actually implemented.
 10. Report confidence only when statistically calibrated; otherwise use the documented qualitative `evidence_strength` methodology.
 
+## Local Backend Development
+
+The backend is a FastAPI service in `services/api/` with OpenAQ v3 ingestion in
+`ml/data_processing/openaq/`. Python 3.11 is required; use the existing `.venv`.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env   # then set OPENAQ_API_KEY locally; never commit .env
+.venv\Scripts\python.exe -m uvicorn services.api.app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Check <http://127.0.0.1:8000/health> for the health endpoint and
+<http://127.0.0.1:8000/docs> for interactive API documentation.
+
+Run the backend tests (synthetic fixtures and mocked HTTP only; no live API calls):
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
+```
+
+Optional CLI ingestion runs (require a real `OPENAQ_API_KEY` in `.env` or the environment):
+
+```powershell
+.venv\Scripts\python.exe scripts/ingest_openaq.py discover
+.venv\Scripts\python.exe scripts/ingest_openaq.py measurements --start 2026-12-01T00:00:00Z --end 2026-12-08T00:00:00Z
+```
+
+`discover` prefers the `sensors` embedded in OpenAQ location detail responses and
+falls back to `/locations/{id}/sensors` only when needed (recorded as a warning).
+`measurements` retrieves hourly aggregates from `/sensors/{id}/hours`; their
+`period.datetimeFrom`/`period.datetimeTo` bounds give the UTC period-end timestamp
+and averaging duration (`aggregation="hourly"`), and source coverage/summary
+metadata is preserved on each observation record. Canonical `value` remains the
+OpenAQ record `value`; `source_summary.avg` is preserved separately and never
+replaces it. Source coverage bounds may end before the nominal period end when
+only part of an hour was averaged. The raw `/measurements` path is labelled
+`aggregation="raw"`. Measurement manifests include per-sensor `sensor_results`
+diagnostics with sensor and station IDs that distinguish successful empty
+responses (`status="empty"`, not a failure) from request failures
+(`status="failed"`).
+
+Raw responses, normalised datasets, run manifests and job records are written
+under `data/` and remain outside Git. See [services/api/README.md](services/api/README.md)
+and [data/metadata/README.md](data/metadata/README.md) for the data layout.
+`interval=daily` observation aggregation and investigation endpoints are not
+implemented in this milestone.
+
+## Atmospheric Data Integration (Task 02)
+
+ERA5 reanalysis, NASA FIRMS active-fire detections, a unified environmental data
+model, deterministic forensic diagnostics, API endpoints and a reproducible CLI
+pipeline are implemented in `ml/data_processing/`, `ml/feature_engineering/`,
+`services/api/` and `scripts/`. Tests use synthetic fixtures and mocked HTTP
+only; live retrieval requires real credentials in `.env` or the environment:
+
+- `OPENAQ_API_KEY` for OpenAQ/CPCB station observations
+- `FIRMS_MAP_KEY` for the NASA FIRMS area API
+- `CDSAPI_KEY` + `CDSAPI_URL` (or `CDSAPI_RC` / `~/.cdsapirc`) for Copernicus CDS ERA5
+
+Reproducible atmospheric pipeline (local data only with `--no-ingest`; omit it
+to ingest selected sources first):
+
+```powershell
+.venv\Scripts\python.exe scripts/run_atmospheric_pipeline.py `
+    --region Delhi-NCR --bbox 76.5,28.0,78.0,29.0 `
+    --start 2026-12-15T00:00:00Z --end 2026-12-17T00:00:00Z `
+    --sources openaq,era5,firms --no-ingest
+```
+
+A previously downloaded ERA5 NetCDF file can be ingested offline without CDS
+access by passing `--era5-file PATH` with `era5` in `--sources` (and without
+`--no-ingest`). The raw file is copied into `data/raw/era5/<run_id>/`, parsed
+with the same standardisation path, and the manifest records
+`acquisition_mode: local_file`, the original filename, size, SHA-256, file
+modification time and local processing time. The local processing time is not
+presented as the original CDS download time, and the full local path is not
+stored in the manifest.
+
+New API endpoints (see [docs/API_CONTRACT.md](docs/API_CONTRACT.md)):
+- `GET /api/v1/environmental/coverage`
+- `POST /api/v1/ingestion/jobs` with `job_type` `era5`, `firms` or `atmospheric`
+- `POST /api/v1/analysis/runs`
+- `GET /api/v1/analysis/runs/{analysis_id}`
+- `GET /api/v1/analysis/runs/{analysis_id}/evidence`
+
+Deterministic diagnostics screen PM2.5 episodes and trends, ERA5 wind/BLH/
+ventilation/stagnation indicators, and FIRMS fire proximity/overlap. Every
+metric carries value/unit, window, spatial scope, input references, method,
+missing-data limitations and provenance. Screening thresholds are configurable
+operational defaults (documented in [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md)
+Section 14) and are not universal scientific thresholds. ERA5 is reanalysis,
+not station observation; FIRMS detections are thermal anomalies and do not
+prove PM2.5 contribution. Analysis provenance lists only sources that were
+requested and available locally, and hypothesis rationales state explicitly
+when ERA5 or FIRMS evidence was not requested, unavailable or failed without
+implying detections exist. Hypothesis summaries stay `inconclusive` with
+`confidence=null`.
+
 ## Documentation
 
 - [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)
@@ -89,3 +187,5 @@ Ownership means primary responsibility, not exclusive permission to modify files
 - [Team charter and ownership](TEAM.md)
 - [Development instructions](AGENTS.md)
 - [Sample data policy](data/sample/README.md)
+- [Backend service notes](services/api/README.md)
+- [Generated metadata policy](data/metadata/README.md)

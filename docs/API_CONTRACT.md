@@ -142,6 +142,7 @@ Coverage object:
 
 - `completeness` is `observed_records / expected_records` in the range 0 to 1, or `null` when the expected count cannot be determined.
 - `missing_records` counts expected records that are missing or unusable after quality filtering; missing data must never be filled with zeros.
+- For PM2.5 station-hour coverage, a station-hour counts as observed only when a quality-`valid` record with a non-null value exists. A station-hour with a record present but unusable is `quality_rejected`; one with no record is `source_missing`. Regional `gaps` group contiguous UTC hours with the same reason; `missing_records` counts station-hours with that reason and reason-specific gaps may overlap on the same hour when stations differ. Across gaps, `sum(missing_records)` reconciles with `missing_records`, and `expected_records = observed_records + missing_records` when expected is known.
 - Coverage treats a missing expected source record (`missing_source_record`) and a received record with a null measurement (`missing_value`) as distinct underlying conditions. Both count as missing records here; their observation-level representation is defined in `docs/DATA_SCHEMA.md`.
 - Gap `reason` values: `source_missing`, `quality_rejected`, `not_ingested`, `unknown`.
 - `variables` may be an empty object when coverage is not variable-specific.
@@ -275,6 +276,107 @@ Response structure:
 ```
 
 Missing observations remain missing and are reported through coverage gaps and quality status; they are never zero-filled.
+
+#### Implementation note (backend foundation milestone)
+
+`interval=daily` is defined by this contract but is **not implemented** in the current backend foundation milestone. Requests with `interval=daily` currently return HTTP 400 with error code `INVALID_REQUEST` and `details.supported_values = ["hourly"]`. `interval=hourly` returns the stored observations in the requested window without resampling; no synthetic records are created for missing hours.
+
+`start_time` and `end_time` values that are not timezone-aware UTC ISO 8601 timestamps with a `Z` suffix return HTTP 422 `VALIDATION_ERROR`.
+
+### API and contract version (added in backend foundation)
+
+`GET /api/v1/version`
+
+Purpose: report the service name and contract/API versions. Additive endpoint; existing clients are unaffected.
+
+Response:
+
+```json
+{
+  "service": "aerotrace-api",
+  "api_version": "v1",
+  "contract_version": "1.1",
+  "version": "1.1.0"
+}
+```
+
+### List sensors for a station (added in backend foundation)
+
+`GET /api/v1/stations/{station_id}/sensors`
+
+Optional query parameters:
+- `limit` (1–500, default 100)
+- `cursor`
+
+Purpose: list the sensors discovered for a station. Returns HTTP 404 `NOT_FOUND` for an unknown station. Items follow the canonical sensor schema in `docs/DATA_SCHEMA.md` (`sensor_id`, `station_id`, `source_sensor_id`, `provider`, `parameter`, `original_unit`, `unit`, `averaging_duration_seconds`, `metadata`).
+
+Response:
+
+```json
+{
+  "station_id": "station_001",
+  "items": [],
+  "pagination": {
+    "limit": 100,
+    "next_cursor": null,
+    "has_more": false
+  }
+}
+```
+
+### Start an ingestion job (added in backend foundation)
+
+`POST /api/v1/ingestion/jobs`
+
+Request body:
+
+```json
+{
+  "job_type": "discover",
+  "start_time": null,
+  "end_time": null,
+  "sensor_ids": [],
+  "location_ids": [],
+  "max_pages_per_sensor": null
+}
+```
+
+- `job_type` is `discover` or `measurements`.
+- `discover` discovers OpenAQ locations and PM2.5/all sensors for the configured Delhi-NCR region and writes the local station/sensor catalogue. Sensor discovery prefers the `sensors` embedded in each location detail response and falls back to `GET /locations/{id}/sensors` only when embedded sensors are absent or unusable, recording a warning. `start_time`, `end_time`, `sensor_ids` and `location_ids` must be omitted/null for `discover`.
+- `measurements` requires `start_time` and `end_time` (UTC with `Z`), requires a previously discovered catalogue, and retrieves hourly aggregate values via `GET /sensors/{id}/hours` for the selected sensors. Each aggregate uses `period.datetimeFrom`/`period.datetimeTo` to set a UTC period-end `timestamp`, `timestamp_semantics="period_end"`, averaging duration, `aggregation="hourly"` and provenance dataset `openaq-v3-hours`; canonical `value` remains the API record `value`, `summary.avg` is preserved separately in `source_summary`, source coverage bounds are retained verbatim (and may end before the nominal period end), and the aggregate value is not presented as an individual raw measurement. Run manifests include additive per-sensor `sensor_results` diagnostics with sensor/station IDs and a status distinguishing successful empty responses (`empty`, not a failure) from request failures (`failed`). If `sensor_ids` is omitted, all catalogue PM2.5 sensors are selected (optionally restricted by `location_ids`).
+- `max_pages_per_sensor` optionally caps measurement pagination per sensor (1–100).
+- **Additive Task 02 note:** `job_type` is also implemented for `era5`, `firms` and `atmospheric`, with optional `variables`, `products`, `sources`, `check_availability` and `bbox` fields. See "Start an atmospheric ingestion job" below.
+
+Responses:
+- HTTP 202 with the persisted job resource (workflow status `queued`) and a `Location` header pointing to `/api/v1/ingestion/jobs/{job_id}`.
+- HTTP 503 `DATA_UNAVAILABLE` when `OPENAQ_API_KEY` is not configured; no job is queued in that case.
+- HTTP 503 `DATA_UNAVAILABLE` for a `measurements` job when the station catalogue is not available.
+- HTTP 400 `INVALID_REQUEST` when `end_time` is not after `start_time`.
+- HTTP 422 `VALIDATION_ERROR` for schema or semantic validation failures (for example missing times, non-UTC timestamps, or unknown sensor IDs).
+
+Job resource:
+
+```json
+{
+  "job_id": "job_20261217T090000Z_1a2b3c4d",
+  "job_type": "discover",
+  "status": "queued",
+  "created_at": "2026-12-17T09:00:00Z",
+  "started_at": null,
+  "completed_at": null,
+  "parameters": {},
+  "result": null,
+  "error": null
+}
+```
+
+`status` values are `queued`, `running`, `completed`, `failed`. On success `result` contains `run_id`, `job_type`, `counts`, `warnings`, `manifest` and `outputs`. On failure `error` contains `code`, `message`, `details` and `request_id`. Execution uses an in-process FastAPI background task; as with asynchronous investigations (Section 2.4), a job that is `queued` or `running` when the process stops is not guaranteed to resume. Job state is persisted on local disk so clients can still read the last recorded status. An API key is never returned, logged or written to manifests.
+
+### Retrieve ingestion job status (added in backend foundation)
+
+`GET /api/v1/ingestion/jobs/{job_id}`
+
+Purpose: return the persisted ingestion job resource. Returns HTTP 404 `NOT_FOUND` for an unknown job identifier.
 
 ### List pollution episodes
 
@@ -557,6 +659,96 @@ Gautam:
 - User-facing response presentation
 - Investigation status and report interfaces
 
+### Inspect environmental data coverage (added in Task 02)
+
+`GET /api/v1/environmental/coverage`
+
+Optional query parameters:
+- `start_time` and `end_time`: UTC ISO 8601 timestamps ending in `Z`; provide both or neither; end is exclusive and must be after start.
+- `bbox`: `west,south,east,north` WGS84 coordinates; defaults to the configured region bounding box.
+
+Purpose: inspect locally stored environmental data availability and coverage. No live upstream request is made and no data is fabricated. Response fields:
+- `region`, `bbox`, `start_time`, `end_time`, `generated_at`;
+- `sources`: map keyed by `openaq`, `era5` and `firms`; each summary contains `source`, `status` (`available` or `unavailable`), `store_count`, `record_count`, `station_count`, `available_start`, `available_end`, `variables`, `products`, `coverage` (`null` without a time window) and `notes`;
+- `data_coverage`: map keyed by `openaq_pm25`, `era5` and `firms` when a time window is supplied (each a `DataCoverage` as defined in Section 2.3);
+- `data_freshness` and `limitations`.
+
+Scientific notes are included in the response: ERA5 values are reanalysis outputs, not station observations; NASA FIRMS detections are observed thermal anomalies and not proof of PM2.5 contribution; an unavailable or empty FIRMS store must not be interpreted as zero fires. Missing local data is reported as unavailable or empty coverage, never as zero values.
+
+Errors:
+- HTTP 422 `VALIDATION_ERROR` for partial time windows, non-UTC timestamps or invalid bounding boxes.
+- HTTP 400 `INVALID_REQUEST` when `end_time` is not after `start_time`.
+
+### Start an atmospheric ingestion job (added in Task 02)
+
+`POST /api/v1/ingestion/jobs` with `job_type` in `era5`, `firms` or `atmospheric`.
+
+Additional optional request fields (all other fields from the existing ingestion schema remain):
+- `variables`: ERA5 canonical names or CDS variable names; valid only for `era5` or `atmospheric` with the `era5` source selected.
+- `products`: NASA FIRMS product names; valid only for `firms` or `atmospheric` with the `firms` source selected.
+- `sources`: for `atmospheric`, subset of `openaq`, `era5`, `firms` (default `["era5", "firms"]`).
+- `check_availability`: for `firms`/`atmospheric`, query the FIRMS data-availability endpoint before requesting detections.
+- `bbox`: `west,south,east,north` WGS84 coordinates; defaults to the configured region bounding box.
+
+Semantics:
+- `era5` requires `start_time`/`end_time`, downloads hourly ERA5 reanalysis for the requested region, saves raw NetCDF files under `data/raw/era5/<run_id>/`, standardises values under `data/processed/era5/` and writes a run manifest under `data/metadata/era5/runs/`. Response parameters include canonical `variables` and `dataset`.
+- `firms` requires `start_time`/`end_time`, requests area active-fire detections from the official FIRMS API in consecutive chunks of at most five days, preserves raw responses under `data/raw/firms/<run_id>/`, merges normalised detections into `data/processed/firms/` and writes a manifest under `data/metadata/firms/runs/`. The `FIRMS_MAP_KEY` is never returned, logged or written to stores or manifests.
+- `atmospheric` runs the selected sources for the same window and bounding box. If some sources fail while at least one succeeds, the job reaches `status="completed"` with per-source outcomes in `result.source_status` (`completed`/`failed`) and details in `result.partial_failures`. If every selected source fails, the job reaches `status="failed"` with `result.error` and top-level `error` details listing `failed_sources` and `source_errors`.
+
+Responses:
+- HTTP 202 with the persisted job resource and a `Location` header.
+- HTTP 503 `DATA_UNAVAILABLE` when required credentials/configuration are missing: `CDSAPI_KEY` (or CDSAPI configuration via `CDSAPI_RC`/`~/.cdsapirc`) for `era5`; `FIRMS_MAP_KEY` for `firms`; `OPENAQ_API_KEY` (and a discovered station catalogue) when `openaq` is selected in `atmospheric`. Details identify the missing variables/sources; no job is queued.
+- HTTP 400 `INVALID_REQUEST` when `end_time` is not after `start_time`.
+- HTTP 422 `VALIDATION_ERROR` for missing times, non-UTC timestamps, unknown variables/products, invalid bounding boxes or fields not supported by the selected job type.
+
+### Run deterministic forensic analysis (added in Task 02)
+
+`POST /api/v1/analysis/runs`
+
+Request body:
+
+```json
+{
+  "start_time": "2026-12-15T00:00:00Z",
+  "end_time": "2026-12-15T04:00:00Z",
+  "region": null,
+  "bbox": [76.5, 28.0, 78.0, 29.0],
+  "sources": ["openaq", "era5", "firms"],
+  "config": {
+    "pm25_episode_threshold_ugm3": 60.0,
+    "min_affected_stations": 1,
+    "low_wind_threshold_ms": 2.0,
+    "shallow_boundary_layer_threshold_m": 500.0,
+    "fire_proximity_radius_km": 100.0
+  }
+}
+```
+
+- `start_time` and `end_time` are required UTC timestamps with `Z`; `end_time` must be after `start_time`.
+- `region` and `bbox` are optional and default to the configured region.
+- `sources` is an optional subset of `openaq`, `era5`, `firms` (default all three).
+- `config` optionally overrides documented configurable screening parameters; values are validated and recorded in result provenance.
+
+Behaviour: assembles and persists a structured investigation dataset from locally stored data for the window/bbox/sources, runs deterministic diagnostics, and persists the analysis result. No live upstream ingestion is performed; missing data remains missing and produces `null` metrics with explicit limitations.
+
+Responses:
+- HTTP 201 with an `AnalysisResult` (fields and metric requirements documented in `docs/DATA_SCHEMA.md` Section 14.4) and a `Location` header pointing to `/api/v1/analysis/runs/{analysis_id}`.
+- HTTP 400 `INVALID_REQUEST` when `end_time` is not after `start_time`.
+- HTTP 422 `VALIDATION_ERROR` for schema or semantic validation failures.
+- Hypothesis evidence summaries remain `outcome="inconclusive"` with `confidence=null`; no threshold-free causal claim is made.
+
+### Retrieve deterministic analysis result (added in Task 02)
+
+`GET /api/v1/analysis/runs/{analysis_id}`
+
+Purpose: return the persisted `AnalysisResult`, including metrics, detected screening episodes, evidence records, hypothesis evidence summaries, coverage, freshness, limitations and provenance. Returns HTTP 404 `NOT_FOUND` for an unknown or invalid identifier and HTTP 503 `DATA_UNAVAILABLE` if a persisted file cannot be read.
+
+### Retrieve analysis evidence references (added in Task 02)
+
+`GET /api/v1/analysis/runs/{analysis_id}/evidence`
+
+Query parameters: `limit` (1–500, default 100) and optional `cursor` for pagination. Response items are `EvidenceRecord` objects sorted deterministically by `evidence_id`, each carrying input references, structured values, quality, limitations and provenance. Returns HTTP 404 `NOT_FOUND` for an unknown analysis identifier and HTTP 400 `INVALID_CURSOR` for an invalid cursor.
+
 ## 7. Contract change policy
 
 Changes to endpoint paths, required fields, field types or response structures must be discussed before implementation.
@@ -571,5 +763,7 @@ Do not implement speculative functionality merely because it appears in this doc
 
 ## Change log
 
+- **1.1 (2026-12-17, Task 02 atmospheric integration additions):** Additively documented `GET /api/v1/environmental/coverage`, extended ingestion job types `era5`, `firms` and `atmospheric`, and deterministic analysis endpoints `POST /api/v1/analysis/runs`, `GET /api/v1/analysis/runs/{analysis_id}` and `GET /api/v1/analysis/runs/{analysis_id}/evidence`. Existing endpoint paths, required fields and response structures were not changed.
+- **1.1 (2026-12-17, backend foundation additions):** Additive documentation of endpoints implemented by the backend foundation milestone: `GET /api/v1/version`, `GET /api/v1/stations/{station_id}/sensors`, `POST /api/v1/ingestion/jobs` and `GET /api/v1/ingestion/jobs/{job_id}`; implementation note that `interval=daily` is not yet implemented. No existing endpoint paths, required fields or response structures were changed.
 - **1.1 (2026-12-17):** Separated workflow status from hypothesis outcome; made uncalibrated confidence `null`; added qualitative `evidence_strength` with methodology; defined pagination, structured errors, UTC timestamps, data freshness and coverage metadata; resolved `/health` vs `/api/v1` base path; clarified asynchronous investigations; aligned agent identifiers and scientific positioning with approved architecture decisions; removed malformed shell wrapper text.
 - **1.0:** Initial contract.
