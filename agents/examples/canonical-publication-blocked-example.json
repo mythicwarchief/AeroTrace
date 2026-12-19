@@ -1,0 +1,69 @@
+{
+  "schema_version": "canonical-publication-v1",
+  "status": "blocked",
+  "report": null,
+  "evidence": [],
+  "diagnostics": [
+    {
+      "code": "episode_id_missing",
+      "message": "Canonical publication requires an episode ID.",
+      "field": "episode_id",
+      "reference": null
+    },
+    {
+      "code": "investigation_id_not_canonical",
+      "message": "The supplied investigation ID is not canonical.",
+      "field": "investigation_id",
+      "reference": null
+    },
+    {
+      "code": "evidence_ids_not_canonical",
+      "message": "Canonical evidence records and IDs were not supplied.",
+      "field": "evidence",
+      "reference": null
+    },
+    {
+      "code": "canonical_evidence_missing",
+      "message": "Reviewed canonical evidence records are required.",
+      "field": "evidence",
+      "reference": null
+    },
+    {
+      "code": "canonical_hypotheses_missing",
+      "message": "Reviewed canonical hypotheses are required.",
+      "field": "hypotheses",
+      "reference": null
+    },
+    {
+      "code": "data_coverage_missing",
+      "message": "Backend data_coverage was not supplied.",
+      "field": "data_coverage",
+      "reference": null
+    },
+    {
+      "code": "data_freshness_missing",
+      "message": "Backend data_freshness was not supplied.",
+      "field": "data_freshness",
+      "reference": null
+    },
+    {
+      "code": "evidence_strength_rubric_unapproved",
+      "message": "An approved operational evidence-strength rubric is required.",
+      "field": "evidence_strength",
+      "reference": null
+    },
+    {
+      "code": "review_required_claims",
+      "message": "Review-required interpretations remain in the internal audit.",
+      "field": "verification.review_required_claim_ids",
+      "reference": null
+    },
+    {
+      "code": "verification_requires_review",
+      "message": "Internal verification remains review-required.",
+      "field": "verification",
+      "reference": null
+    }
+  ],
+  "internal_schema_version": "internal-report-v1"
+}

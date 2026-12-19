@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.0",
+  "investigation_id": "INV-DEMO-001",
+  "region": {
+    "name": "Delhi-NCR",
+    "country": "India",
+    "bounding_box": {
+      "south": 28.40,
+      "west": 76.80,
+      "north": 28.90,
+      "east": 77.40
+    }
+  },
+  "time_window": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-03T23:59:59Z",
+    "timezone": "UTC"
+  },
+  "analysis_metadata": {
+    "generated_at": "2026-12-04T08:00:00Z",
+    "analysis_version": "0.1.0",
+    "data_sources": [
+      "openaq",
+      "era5",
+      "nasa_firms"
+    ]
+  },
+  "pm25_analysis": {
+    "evidence_id": "EVD-PM25-001",
+    "status": "available",
+    "statistics": {
+      "mean": {
+        "value": 142.5,
+        "unit": "ug/m3"
+      },
+      "maximum": {
+        "value": 210.0,
+        "unit": "ug/m3"
+      },
+      "minimum": {
+        "value": 85.0,
+        "unit": "ug/m3"
+      }
+    },
+    "trend": {
+      "direction": "increasing",
+      "method": "linear_regression",
+      "slope": {
+        "value": 2.1,
+        "unit": "ug/m3/hour"
+      }
+    },
+    "observation_count": 72,
+    "station_count": 3,
+    "data_quality": {
+      "completeness_percent": 95.0,
+      "missing_observations": 4,
+      "quality_flags": []
+    },
+    "provenance_ref": "PROV-PM25-001"
+  },
+  "meteorological_analysis": {
+    "evidence_id": "EVD-MET-001",
+    "status": "available",
+    "wind": {
+      "mean_speed": {
+        "value": 1.8,
+        "unit": "m/s"
+      },
+      "mean_direction": {
+        "value": 315.0,
+        "unit": "degrees",
+        "convention": "meteorological_from"
+      },
+      "u_component": {
+        "value": -1.2,
+        "unit": "m/s"
+      },
+      "v_component": {
+        "value": 1.3,
+        "unit": "m/s"
+      }
+    },
+    "temperature": {
+      "mean": {
+        "value": 12.5,
+        "unit": "degC"
+      }
+    },
+    "boundary_layer_height": {
+      "mean": {
+        "value": 180.0,
+        "unit": "m"
+      },
+      "minimum": {
+        "value": 120.0,
+        "unit": "m"
+      }
+    },
+    "data_quality": {
+      "completeness_percent": 98.0,
+      "quality_flags": []
+    },
+    "provenance_ref": "PROV-ERA5-001"
+  },
+  "stagnation_analysis": {
+    "evidence_id": "EVD-STAG-001",
+    "status": "available",
+    "indicators": {
+      "low_wind_condition": true,
+      "low_boundary_layer_condition": true,
+      "persistence_hours": 18
+    },
+    "assessment": "conditions_favouring_stagnation",
+    "method": "documented_rule_based_diagnostic",
+    "limitations": [
+      "Stagnation indicators do not independently establish pollution causation."
+    ],
+    "provenance_refs": [
+      "PROV-ERA5-001"
+    ]
+  },
+  "fire_analysis": {
+    "evidence_id": "EVD-FIRE-001",
+    "status": "available",
+    "detection_count": 12,
+    "nearest_detection": {
+      "latitude": 28.65,
+      "longitude": 77.10,
+      "distance_km": 35.2,
+      "acquisition_time": "2026-12-02T10:30:00Z",
+      "confidence": "nominal",
+      "fire_radiative_power": {
+        "value": 15.4,
+        "unit": "MW"
+      }
+    },
+    "proximity_method": "geodesic_distance",
+    "limitations": [
+      "A detected thermal anomaly does not prove a contribution to surface PM2.5."
+    ],
+    "provenance_ref": "PROV-FIRMS-001"
+  },
+  "temporal_overlap_analysis": {
+    "evidence_id": "EVD-OVERLAP-001",
+    "status": "available",
+    "overlap_detected": true,
+    "overlap_duration": {
+      "value": 8,
+      "unit": "hours"
+    },
+    "overlapping_fire_detections": 5,
+    "interpretation_limit": "Temporal overlap indicates coincidence, not source attribution.",
+    "provenance_refs": [
+      "PROV-PM25-001",
+      "PROV-FIRMS-001"
+    ]
+  },
+  "evidence_registry": [
+    {
+      "evidence_id": "EVD-PM25-001",
+      "evidence_type": "ground_observation_analysis",
+      "source": "OpenAQ",
+      "description": "Aggregated PM2.5 measurements",
+      "observation_ids": [
+        "OBS-001",
+        "OBS-002"
+      ],
+      "provenance_ref": "PROV-PM25-001"
+    },
+    {
+      "evidence_id": "EVD-MET-001",
+      "evidence_type": "meteorological_analysis",
+      "source": "ERA5",
+      "description": "Meteorological conditions",
+      "provenance_ref": "PROV-ERA5-001"
+    },
+    {
+      "evidence_id": "EVD-FIRE-001",
+      "evidence_type": "satellite_fire_detection",
+      "source": "NASA FIRMS",
+      "description": "Active-fire detections",
+      "provenance_ref": "PROV-FIRMS-001"
+    }
+  ],
+  "provenance_registry": [
+    {
+      "provenance_id": "PROV-PM25-001",
+      "provider": "OpenAQ",
+      "dataset": "OpenAQ v3 measurements",
+      "retrieved_at": "2026-12-04T07:00:00Z",
+      "source_endpoint": "OpenAQ v3",
+      "processing_method": "aggregation_and_temporal_analysis",
+      "source_record_count": 72
+    },
+    {
+      "provenance_id": "PROV-ERA5-001",
+      "provider": "Copernicus Climate Data Store",
+      "dataset": "ERA5 hourly reanalysis",
+      "retrieved_at": "2026-12-04T07:10:00Z",
+      "processing_method": "spatiotemporal_aggregation",
+      "source_record_count": 72
+    },
+    {
+      "provenance_id": "PROV-FIRMS-001",
+      "provider": "NASA FIRMS",
+      "dataset": "Active fire detections",
+      "retrieved_at": "2026-12-04T07:20:00Z",
+      "processing_method": "spatial_and_temporal_filtering",
+      "source_record_count": 12
+    }
+  ],
+  "overall_data_quality": {
+    "status": "acceptable_with_limitations",
+    "missing_sources": [],
+    "warnings": [],
+    "coverage_percent": 95.0
+  }
+}

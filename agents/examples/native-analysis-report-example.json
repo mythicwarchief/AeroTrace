@@ -1,0 +1,2549 @@
+{
+  "schema_version": "internal-report-v1",
+  "publication_status": "internal_only",
+  "investigation_id": "inv_analysis_20261219T120224Z_5f571ab7",
+  "episode_id": null,
+  "synthetic": true,
+  "mode": "qualified",
+  "execution_status": "completed",
+  "execution_error": null,
+  "scope": {
+    "region": "Synthetic Test Region",
+    "time_window": {
+      "start_time": "2026-12-15T00:00:00+00:00",
+      "end_time": "2026-12-15T04:00:00+00:00"
+    },
+    "interval": "[start, end)"
+  },
+  "summary": "Backend facts passed exact matching. Model interpretations are withheld pending scientific review.",
+  "conclusion": "Attribution remains unresolved; the displayed facts do not establish a contribution.",
+  "integrity": {
+    "channels": {
+      "pollution": {
+        "status": "partial",
+        "limitations": [
+          "Scoped backend diagnostics only; methods, input references and limitations are retained in the native audit."
+        ],
+        "observation_gate": null
+      },
+      "meteorology": {
+        "status": "partial",
+        "limitations": [
+          "Scoped backend diagnostics only; methods, input references and limitations are retained in the native audit.",
+          "ERA5 is reanalysis, not a direct station measurement."
+        ],
+        "observation_gate": null
+      },
+      "stagnation": {
+        "status": "partial",
+        "limitations": [
+          "Scoped backend diagnostics only; methods, input references and limitations are retained in the native audit.",
+          "ERA5 is reanalysis, not a direct station measurement."
+        ],
+        "observation_gate": null
+      },
+      "fire": {
+        "status": "unavailable",
+        "limitations": [
+          "Scoped backend diagnostics only; methods, input references and limitations are retained in the native audit.",
+          "fire: source unavailable or not requested."
+        ],
+        "observation_gate": null
+      },
+      "overlap": {
+        "status": "unavailable",
+        "limitations": [
+          "Scoped backend diagnostics only; methods, input references and limitations are retained in the native audit.",
+          "overlap: source unavailable or not requested.",
+          "Overlap counts are not an overlap boolean or proof of source contribution."
+        ],
+        "observation_gate": null
+      },
+      "trajectory": {
+        "status": "unavailable",
+        "limitations": [
+          "Scoped backend diagnostics only; methods, input references and limitations are retained in the native audit.",
+          "trajectory: source unavailable or not requested.",
+          "No trajectory analysis supplied."
+        ],
+        "observation_gate": null
+      }
+    },
+    "observation_gates": {
+      "pollution": null,
+      "meteorology": null,
+      "stagnation": null,
+      "fire": null,
+      "overlap": null,
+      "trajectory": null
+    },
+    "backend_analysis": {
+      "dataset_id": "dataset_20261219T120224Z_9c356b5f",
+      "analysis_id": "analysis_20261219T120224Z_5f571ab7",
+      "source_references": [
+        "dataset:dataset_20261219T120224Z_9c356b5f",
+        "era5_synthetic_run",
+        "openaq_synthetic_run"
+      ],
+      "sources_requested": [
+        "openaq",
+        "era5"
+      ],
+      "source_status": {
+        "openaq": "available",
+        "era5": "available",
+        "firms": "not_requested"
+      },
+      "source_notes": {
+        "openaq": [],
+        "era5": [],
+        "firms": []
+      },
+      "data_coverage": {
+        "openaq_pm25": {
+          "requested_start": "2026-12-15T00:00:00Z",
+          "requested_end": "2026-12-15T04:00:00Z",
+          "available_start": "2026-12-15T00:00:00Z",
+          "available_end": "2026-12-15T03:00:00Z",
+          "expected_records": 8,
+          "observed_records": 8,
+          "missing_records": 0,
+          "completeness": 1.0,
+          "gaps": [],
+          "variables": {
+            "PM2.5": {
+              "expected_records": 8,
+              "observed_records": 8,
+              "missing_records": 0,
+              "completeness": 1.0
+            }
+          }
+        },
+        "era5": {
+          "requested_start": "2026-12-15T00:00:00Z",
+          "requested_end": "2026-12-15T04:00:00Z",
+          "available_start": "2026-12-15T00:00:00Z",
+          "available_end": "2026-12-15T03:00:00Z",
+          "expected_records": 80,
+          "observed_records": 80,
+          "missing_records": 0,
+          "completeness": 1.0,
+          "gaps": [],
+          "variables": {
+            "boundary_layer_height": {
+              "expected_records": 16,
+              "observed_records": 16,
+              "missing_records": 0,
+              "completeness": 1.0
+            },
+            "surface_pressure": {
+              "expected_records": 16,
+              "observed_records": 16,
+              "missing_records": 0,
+              "completeness": 1.0
+            },
+            "temperature_2m": {
+              "expected_records": 16,
+              "observed_records": 16,
+              "missing_records": 0,
+              "completeness": 1.0
+            },
+            "wind_u_10m": {
+              "expected_records": 16,
+              "observed_records": 16,
+              "missing_records": 0,
+              "completeness": 1.0
+            },
+            "wind_v_10m": {
+              "expected_records": 16,
+              "observed_records": 16,
+              "missing_records": 0,
+              "completeness": 1.0
+            }
+          }
+        },
+        "firms": {
+          "requested_start": "2026-12-15T00:00:00Z",
+          "requested_end": "2026-12-15T04:00:00Z",
+          "available_start": null,
+          "available_end": null,
+          "expected_records": null,
+          "observed_records": 0,
+          "missing_records": null,
+          "completeness": null,
+          "gaps": [],
+          "variables": {}
+        }
+      },
+      "data_freshness": {
+        "source_latest_observation_at": "2026-12-15T03:00:00Z",
+        "last_ingested_at": "2026-12-17T09:05:00Z",
+        "last_verified_at": null,
+        "freshness_status": "not_applicable",
+        "staleness_seconds": null,
+        "notes": [
+          "Historical investigation window; live freshness is not applicable.",
+          "Ingestion timestamps are preserved in record provenance and dataset metadata."
+        ]
+      },
+      "hypotheses": [
+        {
+          "hypothesis_id": "hyp_6d63b6ae6ce2",
+          "name": "Local accumulation under stagnant meteorological conditions",
+          "outcome": "inconclusive",
+          "confidence": null,
+          "supporting_evidence_ids": [],
+          "contradictory_evidence_ids": [],
+          "context_evidence_ids": [
+            "evidence_411c6b76d1f21c15",
+            "evidence_321d8418c201259e",
+            "evidence_39f1ee862d41aaf1",
+            "evidence_582622e88891e68b",
+            "evidence_7d23ef140884f0c3",
+            "evidence_a1790399c0fc4959",
+            "evidence_e8b3a5cde266bec9",
+            "evidence_f9919d140e9f7036",
+            "evidence_d77468323b22604d"
+          ],
+          "missing_evidence": [
+            "Local emissions inventory or activity data",
+            "Source apportionment or chemical tracer measurements",
+            "Complete station coverage for the window"
+          ],
+          "rationale": "PM2.5 metrics and ERA5 wind/boundary-layer/stagnation diagnostics are available as context where data exist, but deterministic co-occurrence with low ventilation does not establish that local emissions caused the observed episode.",
+          "limitations": [
+            "Outcome remains inconclusive because deterministic meteorology, PM2.5 and fire diagnostics do not by themselves establish source contribution.",
+            "No calibrated probability is reported; confidence is null."
+          ]
+        },
+        {
+          "hypothesis_id": "hyp_123d861bbb34",
+          "name": "Regional advection or transport",
+          "outcome": "inconclusive",
+          "confidence": null,
+          "supporting_evidence_ids": [],
+          "contradictory_evidence_ids": [],
+          "context_evidence_ids": [
+            "evidence_582622e88891e68b",
+            "evidence_dc0593740180d65b",
+            "evidence_a1790399c0fc4959",
+            "evidence_3fa8e5bd750b2541"
+          ],
+          "missing_evidence": [
+            "Modelled air-mass trajectories (for example approved HYSPLIT runs)",
+            "Upwind/regional monitoring observations",
+            "Source-region emissions and transport attribution analysis"
+          ],
+          "rationale": "ERA5 wind speed and direction describe modelled near-surface flow, but without trajectory or upwind evidence they cannot establish that pollution was transported from a particular region.",
+          "limitations": [
+            "Outcome remains inconclusive because deterministic meteorology, PM2.5 and fire diagnostics do not by themselves establish source contribution.",
+            "No calibrated probability is reported; confidence is null.",
+            "Wind direction is a meteorological diagnostic, not a source attribution."
+          ]
+        },
+        {
+          "hypothesis_id": "hyp_f943bbadc4a9",
+          "name": "Fire or biomass-burning smoke influence",
+          "outcome": "inconclusive",
+          "confidence": null,
+          "supporting_evidence_ids": [],
+          "contradictory_evidence_ids": [],
+          "context_evidence_ids": [
+            "evidence_afc85da35bdd1154",
+            "evidence_b6f7062b17c47891",
+            "evidence_7187704dc0a49a6a",
+            "evidence_30bfbf5abf3fb071",
+            "evidence_b7b3cde7a857bb63"
+          ],
+          "missing_evidence": [
+            "Smoke/aerosol transport modelling or trajectory analysis",
+            "Independent aerosol or chemical tracer observations",
+            "Fire emission inventory and injection-height information"
+          ],
+          "rationale": "NASA FIRMS was not requested for this investigation dataset, so fire detection evidence is unavailable and fire or biomass-burning smoke influence cannot be evaluated from FIRMS evidence. No fire detections are implied, and proximity or temporal overlap cannot be assessed.",
+          "limitations": [
+            "Outcome remains inconclusive because deterministic meteorology, PM2.5 and fire diagnostics do not by themselves establish source contribution.",
+            "No calibrated probability is reported; confidence is null.",
+            "Fire detection proximity or temporal overlap is not proof of PM2.5 contribution."
+          ]
+        }
+      ],
+      "episodes": [
+        {
+          "episode_id": "episode_b9d3a85e0426073a",
+          "pollutant": "PM2.5",
+          "start_time": "2026-12-15T01:00:00Z",
+          "end_time": "2026-12-15T04:00:00Z",
+          "duration_hours": 3,
+          "threshold_value": 60.0,
+          "threshold_unit": "ug/m3",
+          "minimum_affected_stations": 1,
+          "affected_station_ids": [
+            "station_synth_a",
+            "station_synth_b"
+          ],
+          "observation_ids": [
+            "obs_synth_station_synth_a_1",
+            "obs_synth_station_synth_b_1",
+            "obs_synth_station_synth_a_2",
+            "obs_synth_station_synth_b_2",
+            "obs_synth_station_synth_a_3",
+            "obs_synth_station_synth_b_3"
+          ],
+          "peak_hourly_station_count": 2,
+          "peak_hourly_mean_ugm3": 87.5,
+          "severity": null,
+          "evidence_id": "evidence_39f1ee862d41aaf1"
+        }
+      ],
+      "context_evidence_ids": [
+        "evidence_30bfbf5abf3fb071",
+        "evidence_7187704dc0a49a6a",
+        "evidence_afc85da35bdd1154",
+        "evidence_b6f7062b17c47891",
+        "evidence_b7b3cde7a857bb63"
+      ],
+      "limitations": [
+        "Deterministic diagnostics identify co-occurrence and meteorological conditions; they do not establish source contribution or causation.",
+        "ERA5 values are reanalysis outputs, not direct ground-station observations.",
+        "NASA FIRMS detections are observed thermal anomalies; they do not establish smoke transport or PM2.5 source contribution.",
+        "NASA FIRMS evidence is unavailable; fire count and proximity cannot be distinguished from missing data (source was not requested).",
+        "All analysis results are deterministic diagnostics computed from the cited dataset; source attribution remains inconclusive without additional evidence."
+      ]
+    },
+    "raw_observations_assessed": false
+  },
+  "findings": [
+    {
+      "agent_id": "atmospheric_dynamics",
+      "status": "completed",
+      "error": null,
+      "latency_ms": 96,
+      "model_calls": 2,
+      "repairs": 0,
+      "tool_calls": [
+        {
+          "name": "get_stagnation_analysis",
+          "origin": "model",
+          "status": "partial",
+          "evidence_ids": [
+            "evidence_a1790399c0fc4959",
+            "evidence_d77468323b22604d",
+            "evidence_e8b3a5cde266bec9",
+            "evidence_f9919d140e9f7036"
+          ]
+        },
+        {
+          "name": "get_pm25_analysis",
+          "origin": "application",
+          "status": "partial",
+          "evidence_ids": [
+            "evidence_235a2b5a15d4c22d",
+            "evidence_321d8418c201259e",
+            "evidence_39f1ee862d41aaf1",
+            "evidence_3fa8e5bd750b2541",
+            "evidence_411c6b76d1f21c15",
+            "evidence_79cc558cf34a8648",
+            "evidence_aec0389fc79b6010"
+          ]
+        },
+        {
+          "name": "get_meteorological_analysis",
+          "origin": "application",
+          "status": "partial",
+          "evidence_ids": [
+            "evidence_582622e88891e68b",
+            "evidence_774dba36f59f8174",
+            "evidence_7d23ef140884f0c3",
+            "evidence_b9afe01a765632f0",
+            "evidence_dc0593740180d65b",
+            "evidence_ee38fcb91b7008f6"
+          ]
+        },
+        {
+          "name": "get_investigation_context",
+          "origin": "application",
+          "status": "available",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_data_quality",
+          "origin": "application",
+          "status": "partial",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_contradictory_evidence",
+          "origin": "application",
+          "status": "missing",
+          "evidence_ids": []
+        }
+      ],
+      "usage": [],
+      "qualified_claim_ids": [
+        "claim_atmospheric_dynamics_atmospheric_dynamics"
+      ],
+      "rejected_claim_ids": []
+    },
+    {
+      "agent_id": "regional_transport_source_evidence",
+      "status": "completed",
+      "error": null,
+      "latency_ms": 17,
+      "model_calls": 2,
+      "repairs": 0,
+      "tool_calls": [
+        {
+          "name": "get_meteorological_analysis",
+          "origin": "model",
+          "status": "partial",
+          "evidence_ids": [
+            "evidence_582622e88891e68b",
+            "evidence_774dba36f59f8174",
+            "evidence_7d23ef140884f0c3",
+            "evidence_b9afe01a765632f0",
+            "evidence_dc0593740180d65b",
+            "evidence_ee38fcb91b7008f6"
+          ]
+        },
+        {
+          "name": "get_pm25_analysis",
+          "origin": "application",
+          "status": "partial",
+          "evidence_ids": [
+            "evidence_235a2b5a15d4c22d",
+            "evidence_321d8418c201259e",
+            "evidence_39f1ee862d41aaf1",
+            "evidence_3fa8e5bd750b2541",
+            "evidence_411c6b76d1f21c15",
+            "evidence_79cc558cf34a8648",
+            "evidence_aec0389fc79b6010"
+          ]
+        },
+        {
+          "name": "get_fire_analysis",
+          "origin": "application",
+          "status": "unavailable",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_temporal_overlap_analysis",
+          "origin": "application",
+          "status": "unavailable",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_trajectory_evidence",
+          "origin": "application",
+          "status": "unavailable",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_investigation_context",
+          "origin": "application",
+          "status": "available",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_data_quality",
+          "origin": "application",
+          "status": "partial",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_contradictory_evidence",
+          "origin": "application",
+          "status": "missing",
+          "evidence_ids": []
+        }
+      ],
+      "usage": [],
+      "qualified_claim_ids": [
+        "claim_regional_transport_source_evidence_regional_transport_source_evidence"
+      ],
+      "rejected_claim_ids": []
+    },
+    {
+      "agent_id": "chief_forensics",
+      "status": "completed",
+      "error": null,
+      "latency_ms": 14,
+      "model_calls": 2,
+      "repairs": 0,
+      "tool_calls": [
+        {
+          "name": "get_data_quality",
+          "origin": "model",
+          "status": "partial",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_contradictory_evidence",
+          "origin": "application",
+          "status": "missing",
+          "evidence_ids": []
+        },
+        {
+          "name": "get_contradictory_evidence",
+          "origin": "application",
+          "status": "missing",
+          "evidence_ids": []
+        }
+      ],
+      "usage": [],
+      "qualified_claim_ids": [
+        "claim_chief_forensics_atmospheric_dynamics",
+        "claim_chief_forensics_regional_transport_source_evidence",
+        "claim_chief_summary"
+      ],
+      "rejected_claim_ids": []
+    }
+  ],
+  "hypotheses": {
+    "atmospheric_dynamics": {
+      "name": "Restricted dispersion",
+      "outcome": "inconclusive",
+      "confidence": null,
+      "confidence_calibration": null,
+      "evidence_strength": null,
+      "review_status": "review_required",
+      "supporting_evidence_ids": [],
+      "contradictory_evidence_ids": [],
+      "context_evidence_ids": [
+        "evidence_235a2b5a15d4c22d",
+        "evidence_582622e88891e68b",
+        "evidence_a1790399c0fc4959"
+      ]
+    },
+    "regional_transport_source_evidence": {
+      "name": "Regional transport",
+      "outcome": "inconclusive",
+      "confidence": null,
+      "confidence_calibration": null,
+      "evidence_strength": null,
+      "review_status": "review_required",
+      "supporting_evidence_ids": [],
+      "contradictory_evidence_ids": [],
+      "context_evidence_ids": [
+        "evidence_235a2b5a15d4c22d",
+        "evidence_582622e88891e68b"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "claim_backend_1",
+      "statement": "Backend reported station_pm25_linear_trend: 7.5 ug/m3/h.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_235a2b5a15d4c22d"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_235a2b5a15d4c22d",
+        "field": "station_pm25_linear_trend",
+        "value": 7.5,
+        "unit": "ug/m3/h",
+        "calculation_method": "Ordinary least squares slope of mean valid PM2.5 per UTC hour for one station against elapsed hours; missing hours excluded.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "station",
+            "west": 77.25,
+            "south": 28.65,
+            "east": 77.25,
+            "north": 28.65,
+            "station_ids": [
+              "station_synth_b"
+            ],
+            "grid_cell_ids": [],
+            "description": "Ground station station_synth_b"
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_235a2b5a15d4c22d",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_2",
+      "statement": "Backend reported pm25_regional_mean_hourly: 68.125 ug/m3.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_321d8418c201259e"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_321d8418c201259e",
+        "field": "pm25_regional_mean_hourly",
+        "value": 68.125,
+        "unit": "ug/m3",
+        "calculation_method": "Unweighted arithmetic mean of available hourly regional means; hours without valid observations are excluded rather than imputed.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [
+              "station_synth_a",
+              "station_synth_b"
+            ],
+            "grid_cell_ids": [],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_321d8418c201259e",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_3",
+      "statement": "Backend reported pm25_screening_episode: 3.0 hours.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_39f1ee862d41aaf1"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_39f1ee862d41aaf1",
+        "field": "pm25_screening_episode",
+        "value": 3.0,
+        "unit": "hours",
+        "calculation_method": "Contiguous UTC hourly buckets where the mean of valid PM2.5 observations per station is >= the configured screening threshold at >= the configured minimum number of stations; no gaps are bridged and no values are imputed.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [
+              "station_synth_a",
+              "station_synth_b"
+            ],
+            "grid_cell_ids": [],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_39f1ee862d41aaf1",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_4",
+      "statement": "Backend reported pm25_regional_linear_trend: 7.25 ug/m3/h.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_3fa8e5bd750b2541"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_3fa8e5bd750b2541",
+        "field": "pm25_regional_linear_trend",
+        "value": 7.25,
+        "unit": "ug/m3/h",
+        "calculation_method": "Ordinary least squares slope of available hourly regional means (unweighted mean of station-hour means) against elapsed UTC hours; missing hours are excluded, not interpolated.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [
+              "station_synth_a",
+              "station_synth_b"
+            ],
+            "grid_cell_ids": [],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_3fa8e5bd750b2541",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_5",
+      "statement": "Backend reported pm25_data_completeness: 1.0 fraction.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_411c6b76d1f21c15"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_411c6b76d1f21c15",
+        "field": "pm25_data_completeness",
+        "value": 1.0,
+        "unit": "fraction",
+        "calculation_method": "Valid station-hour PM2.5 observations divided by expected station-hours (UTC hours in window multiplied by stations with records); missing hours are not imputed.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [
+              "station_synth_a",
+              "station_synth_b"
+            ],
+            "grid_cell_ids": [],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_411c6b76d1f21c15",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_6",
+      "statement": "Backend reported era5_mean_wind_speed: 5.0 m/s.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_582622e88891e68b"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_582622e88891e68b",
+        "field": "era5_mean_wind_speed",
+        "value": 5.0,
+        "unit": "m/s",
+        "calculation_method": "For each UTC hour, valid ERA5 10m u/v pairs are averaged across grid cells into a regional mean vector; hourly vector speed = sqrt(u_mean^2 + v_mean^2); reported value is the arithmetic mean of available hourly vector speeds.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_582622e88891e68b",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_7",
+      "statement": "Backend reported boundary_layer_height_max: 800.0 m.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_774dba36f59f8174"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_774dba36f59f8174",
+        "field": "boundary_layer_height_max",
+        "value": 800.0,
+        "unit": "m",
+        "calculation_method": "Maximum of valid ERA5 boundary_layer_height grid values in the window.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_774dba36f59f8174",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_8",
+      "statement": "Backend reported station_pm25_linear_trend: 7.0 ug/m3/h.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_79cc558cf34a8648"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_79cc558cf34a8648",
+        "field": "station_pm25_linear_trend",
+        "value": 7.0,
+        "unit": "ug/m3/h",
+        "calculation_method": "Ordinary least squares slope of mean valid PM2.5 per UTC hour for one station against elapsed hours; missing hours excluded.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "station",
+            "west": 77.209,
+            "south": 28.6139,
+            "east": 77.209,
+            "north": 28.6139,
+            "station_ids": [
+              "station_synth_a"
+            ],
+            "grid_cell_ids": [],
+            "description": "Ground station station_synth_a"
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_79cc558cf34a8648",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_9",
+      "statement": "Backend reported boundary_layer_height_mean: 525.0 m.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_7d23ef140884f0c3"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_7d23ef140884f0c3",
+        "field": "boundary_layer_height_mean",
+        "value": 525.0,
+        "unit": "m",
+        "calculation_method": "Unweighted arithmetic mean of valid ERA5 boundary_layer_height grid values in the requested UTC window; missing grid values excluded.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_7d23ef140884f0c3",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_10",
+      "statement": "Backend reported ventilation_coefficient_mean: 2625.0 m2/s.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_a1790399c0fc4959"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_a1790399c0fc4959",
+        "field": "ventilation_coefficient_mean",
+        "value": 2625.0,
+        "unit": "m2/s",
+        "calculation_method": "Mean of ERA5 cell-time ventilation coefficient = 10m wind speed (from u/v pair) multiplied by boundary-layer height at the same grid cell and UTC time.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_a1790399c0fc4959",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_11",
+      "statement": "Backend reported pm25_episode_count: 1 episodes.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_aec0389fc79b6010"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_aec0389fc79b6010",
+        "field": "pm25_episode_count",
+        "value": 1,
+        "unit": "episodes",
+        "calculation_method": "Count of contiguous PM2.5 screening episodes using the documented configurable threshold and minimum affected-station rule.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [
+              "station_synth_a",
+              "station_synth_b"
+            ],
+            "grid_cell_ids": [],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_aec0389fc79b6010",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_12",
+      "statement": "Backend reported boundary_layer_height_min: 300.0 m.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_b9afe01a765632f0"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_b9afe01a765632f0",
+        "field": "boundary_layer_height_min",
+        "value": 300.0,
+        "unit": "m",
+        "calculation_method": "Minimum of valid ERA5 boundary_layer_height grid values in the window.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_b9afe01a765632f0",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_13",
+      "statement": "Backend reported stagnation_cooccurrence_fraction: 0.0 fraction.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_d77468323b22604d"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_d77468323b22604d",
+        "field": "stagnation_cooccurrence_fraction",
+        "value": 0.0,
+        "unit": "fraction",
+        "calculation_method": "Fraction of matched ERA5 grid-cell/time pairs where wind speed < 2 m/s AND boundary-layer height < 500 m (configurable screening thresholds).",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_d77468323b22604d",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_14",
+      "statement": "Backend reported era5_mean_wind_direction: 216.86989764584402 degrees_from_north.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_dc0593740180d65b"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_dc0593740180d65b",
+        "field": "era5_mean_wind_direction",
+        "value": 216.86989764584402,
+        "unit": "degrees_from_north",
+        "calculation_method": "Vector sum of available hourly regional mean (u,v) vectors; meteorological direction FROM which wind blows = (atan2(u_sum, v_sum) in degrees + 180) mod 360.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_dc0593740180d65b",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_15",
+      "statement": "Backend reported stagnation_low_wind_fraction: 0.0 fraction.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_e8b3a5cde266bec9"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_e8b3a5cde266bec9",
+        "field": "stagnation_low_wind_fraction",
+        "value": 0.0,
+        "unit": "fraction",
+        "calculation_method": "Fraction of valid ERA5 wind grid-time pairs with speed < 2 m/s (configurable screening threshold).",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_e8b3a5cde266bec9",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_16",
+      "statement": "Backend reported era5_data_completeness: 1.0 fraction.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_ee38fcb91b7008f6"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_ee38fcb91b7008f6",
+        "field": "era5_data_completeness",
+        "value": 1.0,
+        "unit": "fraction",
+        "calculation_method": "Valid ERA5 grid-cell-hour variable values divided by expected grid-cell-hours over the requested UTC window; missing grid values are excluded.",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_ee38fcb91b7008f6",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "claim_id": "claim_backend_17",
+      "statement": "Backend reported stagnation_shallow_boundary_layer_fraction: 0.5 fraction.",
+      "claim_type": "model_diagnostic",
+      "origin": "backend_snapshot",
+      "status": "verified",
+      "evidence_ids": [
+        "evidence_f9919d140e9f7036"
+      ],
+      "reasons": [],
+      "metric": {
+        "evidence_id": "evidence_f9919d140e9f7036",
+        "field": "stagnation_shallow_boundary_layer_fraction",
+        "value": 0.5,
+        "unit": "fraction",
+        "calculation_method": "Fraction of valid ERA5 boundary-layer-height grid values < 500 m (configurable screening threshold).",
+        "calculation_version": "1.1",
+        "provenance_ids": [],
+        "scope": {
+          "region": "Synthetic Test Region",
+          "time_window": {
+            "start_time": "2026-12-15T00:00:00+00:00",
+            "end_time": "2026-12-15T04:00:00+00:00"
+          },
+          "interval": "[start, end)",
+          "geographic_scope": {
+            "scope_type": "bounding_box",
+            "west": 76.5,
+            "south": 28.0,
+            "east": 78.0,
+            "north": 29.0,
+            "station_ids": [],
+            "grid_cell_ids": [
+              "grid_+028.0000_+0077.0000_r0p25",
+              "grid_+028.0000_+0077.2500_r0p25",
+              "grid_+028.2500_+0077.0000_r0p25",
+              "grid_+028.2500_+0077.2500_r0p25"
+            ],
+            "description": null
+          },
+          "start": "2026-12-15T00:00:00+00:00",
+          "end": "2026-12-15T04:00:00+00:00",
+          "metric_id": "metric_f9919d140e9f7036",
+          "computation_interval": {
+            "start_time": "2026-12-15T00:00:00Z",
+            "end_time": "2026-12-15T04:00:00Z"
+          }
+        }
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "evidence_235a2b5a15d4c22d",
+      "channel": "pollution",
+      "evidence_type": "pm25_temporal_trend",
+      "source_category": "pm25_temporal_trend",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "station",
+          "west": 77.25,
+          "south": 28.65,
+          "east": 77.25,
+          "north": 28.65,
+          "station_ids": [
+            "station_synth_b"
+          ],
+          "grid_cell_ids": [],
+          "description": "Ground station station_synth_b"
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_321d8418c201259e",
+      "channel": "pollution",
+      "evidence_type": "pm25_summary",
+      "source_category": "pm25_summary",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [
+            "station_synth_a",
+            "station_synth_b"
+          ],
+          "grid_cell_ids": [],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_39f1ee862d41aaf1",
+      "channel": "pollution",
+      "evidence_type": "pm25_episode_detection",
+      "source_category": "pm25_episode_detection",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [
+            "station_synth_a",
+            "station_synth_b"
+          ],
+          "grid_cell_ids": [],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_3fa8e5bd750b2541",
+      "channel": "pollution",
+      "evidence_type": "pm25_temporal_trend",
+      "source_category": "pm25_temporal_trend",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [
+            "station_synth_a",
+            "station_synth_b"
+          ],
+          "grid_cell_ids": [],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_411c6b76d1f21c15",
+      "channel": "pollution",
+      "evidence_type": "coverage_report",
+      "source_category": "coverage_report",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [
+            "station_synth_a",
+            "station_synth_b"
+          ],
+          "grid_cell_ids": [],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_582622e88891e68b",
+      "channel": "meteorology",
+      "evidence_type": "meteorological_diagnostic",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_774dba36f59f8174",
+      "channel": "meteorology",
+      "evidence_type": "meteorological_diagnostic",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_79cc558cf34a8648",
+      "channel": "pollution",
+      "evidence_type": "pm25_temporal_trend",
+      "source_category": "pm25_temporal_trend",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "station",
+          "west": 77.209,
+          "south": 28.6139,
+          "east": 77.209,
+          "north": 28.6139,
+          "station_ids": [
+            "station_synth_a"
+          ],
+          "grid_cell_ids": [],
+          "description": "Ground station station_synth_a"
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_7d23ef140884f0c3",
+      "channel": "meteorology",
+      "evidence_type": "meteorological_diagnostic",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_a1790399c0fc4959",
+      "channel": "stagnation",
+      "evidence_type": "stagnation_indicator",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_aec0389fc79b6010",
+      "channel": "pollution",
+      "evidence_type": "pm25_episode_summary",
+      "source_category": "pm25_episode_summary",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [
+            "station_synth_a",
+            "station_synth_b"
+          ],
+          "grid_cell_ids": [],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "openaq-v3"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_b9afe01a765632f0",
+      "channel": "meteorology",
+      "evidence_type": "meteorological_diagnostic",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_d77468323b22604d",
+      "channel": "stagnation",
+      "evidence_type": "stagnation_indicator",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_dc0593740180d65b",
+      "channel": "meteorology",
+      "evidence_type": "meteorological_diagnostic",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_e8b3a5cde266bec9",
+      "channel": "stagnation",
+      "evidence_type": "stagnation_indicator",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_ee38fcb91b7008f6",
+      "channel": "meteorology",
+      "evidence_type": "coverage_report",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "regional_transport_source_evidence",
+        "chief_forensics"
+      ]
+    },
+    {
+      "evidence_id": "evidence_f9919d140e9f7036",
+      "channel": "stagnation",
+      "evidence_type": "stagnation_indicator",
+      "source_category": "reanalysis",
+      "status": "partial",
+      "scope": {
+        "region": "Synthetic Test Region",
+        "time_window": {
+          "start_time": "2026-12-15T00:00:00+00:00",
+          "end_time": "2026-12-15T04:00:00+00:00"
+        },
+        "interval": "[start, end)",
+        "geographic_scope": {
+          "scope_type": "bounding_box",
+          "west": 76.5,
+          "south": 28.0,
+          "east": 78.0,
+          "north": 29.0,
+          "station_ids": [],
+          "grid_cell_ids": [
+            "grid_+028.0000_+0077.0000_r0p25",
+            "grid_+028.0000_+0077.2500_r0p25",
+            "grid_+028.2500_+0077.0000_r0p25",
+            "grid_+028.2500_+0077.2500_r0p25"
+          ],
+          "description": null
+        },
+        "start": "2026-12-15T00:00:00+00:00",
+        "end": "2026-12-15T04:00:00+00:00"
+      },
+      "provenance_ids": [],
+      "provenance": [
+        {
+          "tool_name": "aerotrace_deterministic_forensics",
+          "tool_version": "1.1",
+          "computed_at": "2026-12-19T12:02:24.911081Z",
+          "ingestion_run_ids": [
+            "era5_synthetic_run",
+            "openaq_synthetic_run"
+          ],
+          "processing_version": "1.1",
+          "source_datasets": [
+            "reanalysis-era5-single-levels"
+          ],
+          "parameters": {
+            "pm25_episode_threshold_ugm3": 60.0,
+            "pm25_episode_threshold_documentation": "Default 60 ug/m3 is the CPCB 24-hour PM2.5 standard used here only as a configurable hourly screening threshold, not as a regulatory compliance determination or severity label.",
+            "min_affected_stations": 1,
+            "low_wind_threshold_ms": 2.0,
+            "low_wind_threshold_documentation": "Configurable operational screening parameter for low wind conditions; not a universal scientific or regulatory threshold.",
+            "shallow_boundary_layer_threshold_m": 500.0,
+            "shallow_boundary_layer_threshold_documentation": "Configurable operational screening parameter for shallow boundary layers; not a universal scientific or regulatory threshold.",
+            "fire_proximity_radius_km": 100.0,
+            "fire_proximity_radius_documentation": "Configurable screening radius only; it is not a smoke transport or dispersion model and does not establish source contribution."
+          }
+        }
+      ],
+      "retrieved_by": [
+        "atmospheric_dynamics",
+        "chief_forensics"
+      ]
+    }
+  ],
+  "supporting_evidence": [],
+  "contradictory_evidence": [],
+  "shared_dependencies": {
+    "era5_synthetic_run": [
+      "get_meteorological_analysis",
+      "get_pm25_analysis",
+      "get_stagnation_analysis"
+    ],
+    "openaq_synthetic_run": [
+      "get_meteorological_analysis",
+      "get_pm25_analysis",
+      "get_stagnation_analysis"
+    ]
+  },
+  "missing_evidence": [
+    "FIRMS detection count unknown.",
+    "Temporal overlap not established by the supplied assessment.",
+    "No eligible trajectory supplied.",
+    "No eligible directional PM2.5 trend supplied.",
+    "fire: unavailable.",
+    "overlap: unavailable.",
+    "trajectory: unavailable."
+  ],
+  "evidence_states": {
+    "firms": "unknown",
+    "detection_count": null,
+    "overlap": null,
+    "trajectory_available": false,
+    "pm25_trend": null
+  },
+  "uncertainties": [
+    "Missing or opposing evidence does not establish source attribution."
+  ],
+  "limitations": [
+    "Only exact backend statements are verified; interpretation requires scientific review.",
+    "Scope and methodology can only be checked to the extent supplied by the backend.",
+    "Deterministic diagnostics identify co-occurrence and meteorological conditions; they do not establish source contribution or causation.",
+    "ERA5 values are reanalysis outputs, not direct ground-station observations.",
+    "NASA FIRMS detections are observed thermal anomalies; they do not establish smoke transport or PM2.5 source contribution.",
+    "NASA FIRMS evidence is unavailable; fire count and proximity cannot be distinguished from missing data (source was not requested).",
+    "All analysis results are deterministic diagnostics computed from the cited dataset; source attribution remains inconclusive without additional evidence.",
+    "No operational evidence-strength rubric has been approved.",
+    "Internal report only; public coverage, freshness and publication requirements still apply."
+  ],
+  "verification": {
+    "status": "review_required",
+    "verifier_version": "snapshot-verifier-v1",
+    "checked_at": "2026-12-19T12:02:25.065571Z",
+    "accepted_claim_ids": [
+      "claim_backend_1",
+      "claim_backend_2",
+      "claim_backend_3",
+      "claim_backend_4",
+      "claim_backend_5",
+      "claim_backend_6",
+      "claim_backend_7",
+      "claim_backend_8",
+      "claim_backend_9",
+      "claim_backend_10",
+      "claim_backend_11",
+      "claim_backend_12",
+      "claim_backend_13",
+      "claim_backend_14",
+      "claim_backend_15",
+      "claim_backend_16",
+      "claim_backend_17"
+    ],
+    "rejected_claim_ids": [],
+    "review_required_claim_ids": [
+      "claim_atmospheric_dynamics_atmospheric_dynamics",
+      "claim_regional_transport_source_evidence_regional_transport_source_evidence",
+      "claim_chief_forensics_atmospheric_dynamics",
+      "claim_chief_forensics_regional_transport_source_evidence",
+      "claim_chief_summary"
+    ],
+    "issues": {
+      "claim_atmospheric_dynamics_atmospheric_dynamics": [
+        "scientific_entailment_requires_review"
+      ],
+      "claim_regional_transport_source_evidence_regional_transport_source_evidence": [
+        "scientific_entailment_requires_review"
+      ],
+      "claim_chief_forensics_atmospheric_dynamics": [
+        "scientific_entailment_requires_review"
+      ],
+      "claim_chief_forensics_regional_transport_source_evidence": [
+        "scientific_entailment_requires_review"
+      ],
+      "claim_chief_summary": [
+        "scientific_entailment_requires_review"
+      ]
+    }
+  },
+  "execution_metadata": {
+    "latency_ms": 131,
+    "model_calls": 6,
+    "tool_calls": 17,
+    "repairs": 0,
+    "usage": [],
+    "limits": {
+      "deadline_seconds": 240,
+      "max_model_calls": 9,
+      "max_tool_calls": 18,
+      "max_repairs": 3
+    },
+    "started_at": "2026-12-19T12:02:24.924880+00:00",
+    "completed_at": "2026-12-19T12:02:25.055173+00:00",
+    "model_selected_tool_attempts": 3,
+    "application_required_tool_attempts": 14
+  }
+}
