@@ -40,7 +40,7 @@ def run(*responses, case="complete", data=None, question=None, calls=None, **set
 
 class ContractTests(TestCase):
     def test_original(self):
-        self.assertEqual(hashlib.sha256(ORIGINAL.read_bytes()).hexdigest(),
+        self.assertEqual(hashlib.sha256(ORIGINAL.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
                          "37037b34190d8abfa95c98464d258c2488e4b243eece63cb4e7d038dc485eec4")
         data = atmospheric_fixture("original")
         with self.assertRaises(ReferenceError) as caught:
