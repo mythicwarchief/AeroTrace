@@ -1,5 +1,12 @@
 # Delhi-NCR live output-limit correction
 
+Current source flow, configuration limits and safe recovery:
+[maintainer guide](../MAINTAINER_GUIDE.md). Exact report contract:
+[generated JSON schema](../report-schema.json) (identical to the retained
+[versioned path](../schemas/internal-report-v1.schema.json)) and
+[offline schema validation](../schemas/README.md). The reproduction command below
+runs live inference; reading/validating the saved report does not require it.
+
 ## Reproduce
 
 ```sh
@@ -46,8 +53,9 @@ one repair (synthesis 1675/560; repair 1694/496), and Chief completed
 
 - Expose the existing token configuration through the real-file command, retaining
   the 512 default and 1024 maximum.
-- Bound generated supporting citations to at most one per available analytical
-  category: three atmospheric, five transport, three per chief hypothesis.
+- Bound generated supporting citation arrays to three atmospheric, five
+  transport, three per chief hypothesis; prompts request one per analytical
+  category, but the schema caps total length, not per-category membership.
   The schema retains every eligible original ID as a choice.
 - Bound generated prose fields to 200 characters; chief agreement/disagreement
   arrays to two short entries each.

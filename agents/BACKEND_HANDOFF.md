@@ -1,5 +1,12 @@
 # Backend handoff — actual Task 02 models
 
+For the consolidated source flow, Linux/Windows setup, exact configuration
+bounds, diagnostic scripts and integration acceptance checklist, start with the
+[maintainer guide](MAINTAINER_GUIDE.md). The machine-readable contract is the
+[generated report schema](report-schema.json), identical to the retained
+[internal-report-v1 compatibility path](schemas/internal-report-v1.schema.json);
+[schema validation and saved-report extraction](schemas/README.md) require no inference.
+
 Source integration was implemented against backend commit `c8f5eb7` and its
 actual extra-forbid Pydantic models. **Real-file validation, reproducibility and
 live three-agent execution have now passed** on the supplied Delhi-NCR files.

@@ -1,6 +1,37 @@
 # Coordinated agent handoff
 
-**Ready for source/test handoff, not real-data sign-off.** Backend base:
+## Current integration and knowledge transfer
+
+Latest agent source baseline: **`8ece665`** on `main`. Consolidated
+[maintainer guide](MAINTAINER_GUIDE.md), exact generated
+[report schema](report-schema.json) (identical to the retained
+[internal-report-v1 path](schemas/internal-report-v1.schema.json)), and
+[schema validation instructions](schemas/README.md) supersede the historical
+pending-file/test-count statements below.
+
+Current confirmed baseline: 272 agent tests passed; the real Delhi-NCR
+three-agent attempt completed in 129.118 seconds with `max_tokens=1024`,
+21 verified backend facts, four rejected generated claims and one interpretation
+requiring scientific review. Execution `completed`; report `qualified`;
+verification `passed_with_rejections`; publication `internal_only`.
+No causal-attribution or canonical-publication sign-off is implied.
+
+Use `investigate_analysis(dataset, analysis, config=LocalConfig(max_tokens=1024),
+synthetic=False)` with native models. Serve only serialized `result.report`;
+keep full audit controlled. Real report artifacts were privately shared and are
+Git-ignored. No live inference is needed for this documentation/schema handoff.
+Backend/frontend integration and scientific-review limitations are detailed in
+the consolidated guide; no agent-job API is claimed implemented.
+
+For this documentation-only increment, use the exact path list in the final
+handoff response rather than staging the historical subsystem-wide allowlist.
+No staging, commit or push is authorized by these instructions.
+
+---
+
+## Historical coordinated source handoff (before real files arrived)
+
+**Historical status: ready for source/test handoff, not real-data sign-off.** Backend base:
 `c8f5eb7`. Branch: `main`; unchanged teammates' tracked files; no staging,
 commit or push performed. The local `origin/main` matches `main` at audit time;
 the remote server was not fetched, so coordinate before pushing.
