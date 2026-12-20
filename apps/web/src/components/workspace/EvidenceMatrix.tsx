@@ -25,30 +25,30 @@ const RELATIONSHIP_CONFIG: Record<
   supporting: {
     label: "Supporting",
     short: "Supports",
-    cellClassName: "bg-[rgba(15,138,122,0.10)]",
-    dot: "bg-[#0f8a7a]",
-    chip: "text-[#0b5f56]",
+    cellClassName: "bg-observation-muted",
+    dot: "bg-observation",
+    chip: "text-observation-foreground",
   },
   contradictory: {
     label: "Contradictory",
     short: "Contradicts",
-    cellClassName: "bg-[rgba(220,90,42,0.10)]",
-    dot: "bg-[#dc5a2a]",
-    chip: "text-[#a63d16]",
+    cellClassName: "bg-suspect-muted",
+    dot: "bg-suspect",
+    chip: "text-suspect-foreground",
   },
   contextual: {
     label: "Contextual",
     short: "Context",
-    cellClassName: "bg-[rgba(31,122,140,0.10)]",
-    dot: "bg-[#1f7a8c]",
-    chip: "text-[#166477]",
+    cellClassName: "bg-accent-brand-muted",
+    dot: "bg-accent-brand",
+    chip: "text-context-foreground",
   },
   missing: {
     label: "Missing",
     short: "Missing",
-    cellClassName: "bg-[rgba(123,138,152,0.08)]",
-    dot: "bg-[#7b8a98]",
-    chip: "text-[#5f6f7d]",
+    cellClassName: "bg-missing-muted",
+    dot: "bg-missing",
+    chip: "text-foreground-muted",
   },
 };
 
@@ -67,7 +67,7 @@ const BASIS_CONFIG: Record<EvidenceBasis, { label: string; className: string }> 
   },
   missing: {
     label: "Missing / unavailable",
-    className: "border-missing-border bg-missing-muted text-missing",
+    className: "border-missing-border bg-missing-muted text-foreground-muted",
   },
 };
 
@@ -174,7 +174,7 @@ export function EvidenceMatrix({
                         onClick={() => onSelectHypothesis(h.id)}
                         className={cn(
                           "press-feedback w-full rounded-md px-1 py-1 text-left transition-colors duration-150",
-                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                           selected ? "bg-panel/50" : "hover:bg-panel/50",
                         )}
                         aria-pressed={selected}
@@ -196,13 +196,13 @@ export function EvidenceMatrix({
                 const basis = BASIS_CONFIG[item.basis];
                 return (
                   <tr key={item.id} className={cn("border-b border-border last:border-b-0", rowSelected && "bg-surface-muted/20")}>
-                    <th scope="row" className={cn("sticky left-0 z-10 border-r border-border bg-panel px-5 py-3 align-top", rowSelected && "bg-[#f7fafb]")}>
+                    <th scope="row" className={cn("sticky left-0 z-10 border-r border-border bg-panel px-5 py-3 align-top", rowSelected && "bg-surface-muted")}>
                       <button
                         type="button"
                         onClick={() => onSelectEvidence(item.id)}
                         className={cn(
                           "press-feedback w-full rounded-md px-1 py-1 text-left transition-colors duration-150",
-                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+                          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                           rowSelected ? "bg-panel/40" : "hover:bg-surface-muted/60",
                         )}
                         aria-pressed={rowSelected}
@@ -229,7 +229,7 @@ export function EvidenceMatrix({
                         (evidenceIndex === -1 && hypothesisIndex === -1 && rowIndex === 0 && colIndex === 0);
 
                       return (
-                        <td key={h.id} className={cn("border-r border-border px-2 py-2 align-middle last:border-r-0 transition-colors duration-150", config.cellClassName, isSelected && "bg-panel/30 shadow-[inset_0_0_0_1px_rgba(31,106,138,0.35)]")}>
+                        <td key={h.id} className={cn("border-r border-border px-2 py-2 align-middle last:border-r-0 transition-colors duration-150", config.cellClassName, isSelected && "bg-panel/30 shadow-[inset_0_0_0_1px_var(--app-accent-brand-border)]")}>
                           <button
                             ref={isSelected ? selectedCellRef : undefined}
                             type="button"
@@ -248,14 +248,14 @@ export function EvidenceMatrix({
                             }}
                             className={cn(
                               "press-feedback flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2.5 text-left transition-all duration-150",
-                              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+                              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                               isSelected
-                                ? "bg-panel text-foreground shadow-[inset_0_0_0_1px_var(--color-accent-brand-border),0_1px_2px_rgba(15,23,42,0.04)]"
+                                ? "bg-panel text-foreground shadow-[inset_0_0_0_1px_var(--app-accent-brand-border),0_1px_2px_var(--app-shadow-card)]"
                                 : "hover:bg-panel/70",
                             )}
                           >
                             <span className="inline-flex items-center gap-2">
-                              <span className={cn("size-2.5 rounded-full transition-transform duration-150", config.dot, isSelected && "scale-125 ring-2 ring-white shadow-sm")} aria-hidden="true" />
+                              <span className={cn("size-2.5 rounded-full transition-transform duration-150", config.dot, isSelected && "scale-125 ring-2 ring-[var(--app-ring-offset)] shadow-sm")} aria-hidden="true" />
                               <span className={cn("text-[12px] font-medium", config.chip)}>{config.short}</span>
                             </span>
                             <span className={cn("font-mono text-[10px] transition-all duration-150", isSelected ? "translate-x-0 text-accent-brand opacity-100" : "-translate-x-1 text-foreground-subtle opacity-0")}>

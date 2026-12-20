@@ -92,9 +92,9 @@ export function EpisodeSelectionPanel({
                     onClick={() => onSelect(option.id)}
                     className={cn(
                       "press-feedback flex w-full items-start justify-between gap-3 rounded-md border px-3 py-3 text-left transition-all duration-150",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                       selected
-                        ? "border-accent-brand-border bg-accent-brand-muted/30 shadow-[inset_3px_0_0_var(--color-accent-brand),0_1px_2px_rgba(15,23,42,0.03)]"
+                        ? "border-accent-brand-border bg-accent-brand-muted/30 shadow-[inset_3px_0_0_var(--color-accent-brand),0_1px_2px_var(--app-shadow-soft)]"
                         : "border-border bg-panel hover:border-border-strong hover:bg-surface-muted/30",
                       disabled && "cursor-not-allowed opacity-60 hover:transform-none",
                     )}
@@ -107,7 +107,7 @@ export function EpisodeSelectionPanel({
                     <span className={cn("mt-1 inline-flex size-4 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
                       selected ? "border-accent-brand bg-accent-brand" : "border-border-strong bg-panel"
                     )} aria-hidden="true">
-                      <span className={cn("size-1.5 rounded-full bg-white transition-transform duration-180", selected ? "scale-100" : "scale-0")} />
+                      <span className={cn("size-1.5 rounded-full bg-surface transition-transform duration-180", selected ? "scale-100" : "scale-0")} />
                     </span>
                   </button>
                 </li>

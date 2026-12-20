@@ -14,7 +14,16 @@ function outcomeBadge(outcome: HypothesisOutcome): { className: string; label: s
     case "unsupported":
       return { className: "border-suspect-border bg-suspect-muted text-suspect-foreground", label: "Unsupported", icon: XCircle };
     case "inconclusive":
-      return { className: "border-missing-border bg-missing-muted text-missing", label: "Inconclusive", icon: CircleHelp };
+      return { className: "border-missing-border bg-missing-muted text-foreground-muted", label: "Inconclusive", icon: CircleHelp };
+  }
+}
+
+function outcomeAccent(outcome: HypothesisOutcome): string {
+  switch (outcome) {
+    case "supported": return "var(--app-observation)";
+    case "partially_supported": return "var(--app-interpretation)";
+    case "unsupported": return "var(--app-suspect)";
+    case "inconclusive": return "var(--app-missing)";
   }
 }
 
@@ -30,10 +39,10 @@ export function FindingsPage({
   if (!isDemo) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="atmo-hero-subtle rounded-2xl border border-[#1e4f70] px-6 py-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9fd0da]">Findings</p>
-          <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-white">Investigation outcomes</h2>
-          <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[#c9dced]">Hypothesis assessments and evidence-backed conclusions appear here when a verified live investigation result is available.</p>
+        <div className="atmo-hero-subtle rounded-2xl border border-[var(--app-hero-border)] px-6 py-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--app-hero-label)]">Findings</p>
+          <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-[var(--app-hero-text)]">Investigation outcomes</h2>
+          <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[var(--app-hero-muted)]">Hypothesis assessments and evidence-backed conclusions appear here when a verified live investigation result is available.</p>
         </div>
         <SectionCard
           title="Findings"
@@ -59,16 +68,16 @@ export function FindingsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="atmo-hero-subtle rounded-2xl border border-[#1e4f70] px-6 py-6">
+      <div className="atmo-hero-subtle rounded-2xl border border-[var(--app-hero-border)] px-6 py-6 shadow-[0_14px_40px_var(--app-shadow-strong)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9fd0da]">Findings ? Demo fixture</p>
-            <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-white">Hypothesis assessment</h2>
-            <p className="mt-2 max-w-3xl text-[13px] leading-6 text-[#c9dced]">
-              Candidate explanations for the selected episode. Outcomes reflect evidence relationships in this synthetic demo ? they are not real investigation conclusions.
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--app-hero-label)]">Findings · Demo fixture</p>
+            <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-[var(--app-hero-text)]">Hypothesis assessment</h2>
+            <p className="mt-2 max-w-3xl text-[13px] leading-6 text-[var(--app-hero-muted)]">
+              Candidate explanations for the selected episode. Outcomes reflect evidence relationships in this synthetic demo — they are not real investigation conclusions.
             </p>
           </div>
-          <Badge variant="demo" className="normal-case tracking-normal border-white/20 bg-white/10 text-white">Synthetic demo</Badge>
+          <Badge variant="demo" className="normal-case tracking-normal border-[var(--app-hero-glass-strong)] bg-[var(--app-hero-glass)] text-[var(--app-hero-text)]">Synthetic demo</Badge>
         </div>
       </div>
 
@@ -81,16 +90,16 @@ export function FindingsPage({
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-subtle">Status note</p>
             <p className="mt-2 max-w-3xl text-[14px] leading-7 text-foreground">{investigation.statusNote}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-missing-border bg-missing-muted px-2.5 py-1.5 text-[11px] font-medium text-missing">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-missing-border bg-missing-muted px-2.5 py-1.5 text-[11px] font-medium text-foreground-muted">
                 <ShieldAlert className="size-3.5" aria-hidden="true" />
                 Outcome: inconclusive (demo)
               </span>
-              <span className="inline-flex items-center rounded-md border border-[#bfd7e3] bg-[#edf5f9] px-2.5 py-1.5 text-[11px] text-[#355a74]">
+              <span className="inline-flex items-center rounded-md border border-[var(--app-callout-border)] bg-[var(--app-callout-bg)] px-2.5 py-1.5 text-[11px] text-[var(--app-callout-text)]">
                 {investigation.hypotheses.length} candidate hypotheses
               </span>
             </div>
           </div>
-          <dl className="rounded-xl border border-[#d7e5ee] bg-[linear-gradient(180deg,#f8fbfd,#f2f7fa)] px-4 py-3">
+          <dl className="rounded-xl border border-[var(--app-map-border)] bg-[linear-gradient(180deg,var(--app-map-header-from),var(--app-chart-panel-to))] px-4 py-3">
             <FieldRow label="Investigation" value={investigation.investigationId} mono />
             <FieldRow label="Region" value={investigation.region} />
             <FieldRow label="Pollutant" value={investigation.pollutant} />
@@ -102,7 +111,7 @@ export function FindingsPage({
       <div>
         <div className="mb-3 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1f6f82]">Candidate hypotheses</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-brand">Candidate hypotheses</p>
             <h3 className="mt-1 text-[20px] font-semibold tracking-[-0.01em] text-foreground">Evidence-linked explanations</h3>
             <p className="mt-1 text-[12px] leading-5 text-foreground-muted">
               Each hypothesis is a candidate explanation. Relationships to evidence are shown in the Evidence Library.
@@ -113,15 +122,15 @@ export function FindingsPage({
           {investigation.hypotheses.map((h, index) => {
             const badge = outcomeBadge(h.outcome);
             const Icon = badge.icon;
-            const accent = h.outcome === "supported" ? "#0f8a7a" : h.outcome === "partially_supported" ? "#d97706" : h.outcome === "unsupported" ? "#dc5a2a" : "#7b8a98";
+            const accent = outcomeAccent(h.outcome);
             return (
-              <article key={h.id} className="overflow-hidden rounded-xl border border-border bg-panel shadow-[0_2px_10px_rgba(16,42,67,0.04)]">
+              <article key={h.id} className="overflow-hidden rounded-xl border border-border bg-panel shadow-[0_2px_10px_var(--app-shadow-card)]">
                 <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, ${accent}, ${accent}33)` }} aria-hidden="true" />
                 <div className="p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#163a5a] font-mono text-[10px] font-semibold text-white">H{index + 1}</span>
+                        <span className="inline-flex size-6 items-center justify-center rounded-md bg-[var(--app-navy-soft)] font-mono text-[10px] font-semibold text-[var(--app-hero-text)]">H{index + 1}</span>
                         <p className="text-[10px] uppercase tracking-[0.12em] text-foreground-subtle">Candidate hypothesis</p>
                       </div>
                       <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.01em] text-foreground">{h.name}</h3>

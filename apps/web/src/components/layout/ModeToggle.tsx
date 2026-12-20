@@ -14,8 +14,8 @@ interface Props {
   refreshing?: boolean;
   apiOrigin?: string;
   liveStatus?: LiveConnectionStatus;
-  className?: string;
   tone?: "light" | "dark";
+  className?: string;
 }
 
 function liveStatusBadge(
@@ -35,7 +35,7 @@ function liveStatusBadge(
   }
 }
 
-/** Single, compact Demo/Live control. */
+/** Single, compact Demo/Live control. Distinct from the global light/dark theme. */
 export function ModeToggle({
   mode,
   onModeChange,
@@ -43,8 +43,8 @@ export function ModeToggle({
   refreshing,
   apiOrigin,
   liveStatus = "idle",
-  className,
   tone = "light",
+  className,
 }: Props) {
   const reduceMotion = useReducedMotion();
   const status = liveStatusBadge(liveStatus);
@@ -58,7 +58,9 @@ export function ModeToggle({
     >
       <div className={cn(
         "relative inline-flex items-center rounded-md border p-0.5",
-        dark ? "border-[#3a5f7d] bg-[#0b2238]" : "border-border bg-surface-muted",
+        dark
+          ? "border-[var(--app-control-dark-border)] bg-[var(--app-control-dark)]"
+          : "border-border bg-surface-muted",
       )}>
         {(["demo", "live"] as const).map((value) => {
           const active = mode === value;
@@ -72,18 +74,22 @@ export function ModeToggle({
               className={cn(
                 "press-feedback relative inline-flex min-h-8 items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium transition-colors duration-150 ease-out",
                 "focus-visible:outline-2 focus-visible:outline-offset-2",
-                dark ? "focus-visible:outline-[#7fd7e3]" : "focus-visible:outline-[var(--ring)]",
+                dark
+                  ? "focus-visible:outline-[var(--app-accent-bright)]"
+                  : "focus-visible:outline-ring",
                 active
-                  ? (dark ? "text-white" : "text-foreground")
-                  : (dark ? "text-[#9fc2d8] hover:text-white" : "text-foreground-muted hover:text-foreground"),
+                  ? (dark ? "text-[var(--app-sidebar-text)]" : "text-foreground")
+                  : (dark ? "text-[var(--app-control-dark-muted)] hover:text-[var(--app-sidebar-text)]" : "text-foreground-muted hover:text-foreground"),
               )}
             >
               {active ? (
                 <motion.span
                   layoutId={reduceMotion ? undefined : `mode-toggle-pill-${tone}`}
                   className={cn(
-                    "absolute inset-0 rounded-[5px] border shadow-[0_1px_2px_rgba(15,23,42,0.12)]",
-                    dark ? "border-[#4b8ea0] bg-[linear-gradient(135deg,rgba(31,122,140,0.55),rgba(46,196,182,0.25))]" : "border-border bg-panel",
+                    "absolute inset-0 rounded-[5px] border shadow-[0_1px_2px_var(--app-shadow-soft)]",
+                    dark
+                      ? "border-[var(--app-sidebar-active-border)] bg-[linear-gradient(135deg,var(--app-sidebar-active-from),var(--app-sidebar-active-to))]"
+                      : "border-border bg-panel",
                   )}
                   transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 38, mass: 0.7 }}
                   aria-hidden="true"
@@ -110,7 +116,10 @@ export function ModeToggle({
           </Badge>
           {apiOrigin ? (
             <span
-              className={cn("hidden max-w-[220px] truncate font-mono text-[10px] xl:inline", dark ? "text-[#8eb2c9]" : "text-foreground-subtle")}
+              className={cn(
+                "hidden max-w-[220px] truncate font-mono text-[10px] xl:inline",
+                dark ? "text-[var(--app-control-dark-label)]" : "text-foreground-subtle",
+              )}
               title={apiOrigin}
             >
               {apiOrigin}
@@ -123,9 +132,10 @@ export function ModeToggle({
               disabled={refreshing}
               className={cn(
                 "press-feedback inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-medium transition-colors duration-150 disabled:opacity-50",
+                "focus-visible:outline-2 focus-visible:outline-offset-2",
                 dark
-                  ? "border-[#3a5f7d] bg-[#112d45] text-[#d7e8f4] hover:bg-[#163a5a]"
-                  : "border-border bg-panel text-foreground-muted hover:border-border-strong hover:bg-surface-muted hover:text-foreground",
+                  ? "border-[var(--app-control-dark-border)] bg-[var(--app-navy-soft)] text-[var(--app-sidebar-text)] hover:bg-[var(--app-control-dark-hover-bg)] focus-visible:outline-[var(--app-accent-bright)]"
+                  : "border-border bg-panel text-foreground-muted hover:border-border-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-ring",
               )}
               aria-label="Refresh live data"
             >

@@ -1,82 +1,87 @@
 @import "tailwindcss";
 
+/*
+ * AeroTrace theme tokens.
+ * All runtime colour values live in --app-* variables so light and dark themes
+ * share one component tree and one set of semantic Tailwind utilities.
+ */
 @theme inline {
   /* Surfaces */
-  --color-canvas: #eef4f7;
-  --color-panel: #ffffff;
-  --color-panel-2: #f7fafc;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f3f7fa;
-  --color-surface-inset: #edf3f7;
-  --color-border: #d7e3ec;
-  --color-border-strong: #9fb3c5;
+  --color-canvas: var(--app-canvas);
+  --color-panel: var(--app-panel);
+  --color-panel-2: var(--app-panel-2);
+  --color-surface: var(--app-surface);
+  --color-surface-muted: var(--app-surface-muted);
+  --color-surface-inset: var(--app-surface-inset);
+  --color-border: var(--app-border);
+  --color-border-strong: var(--app-border-strong);
 
   /* Text */
-  --color-foreground: #142230;
-  --color-foreground-muted: #556676;
-  --color-foreground-subtle: #708294;
+  --color-foreground: var(--app-foreground);
+  --color-foreground-muted: var(--app-foreground-muted);
+  --color-foreground-subtle: var(--app-foreground-subtle);
 
   /* Brand / atmosphere */
-  --color-accent-brand: #1f7a8c;
-  --color-accent-brand-hover: #166477;
-  --color-accent-brand-muted: #e6f4f7;
-  --color-accent-brand-border: #9fd0da;
-  --color-navy: #102a43;
-  --color-navy-soft: #163a5a;
-  --color-teal-glow: #2ec4b6;
+  --color-accent-brand: var(--app-accent-brand);
+  --color-accent-brand-hover: var(--app-accent-brand-hover);
+  --color-accent-brand-muted: var(--app-accent-brand-muted);
+  --color-accent-brand-border: var(--app-accent-brand-border);
+  --color-navy: var(--app-navy);
+  --color-navy-soft: var(--app-navy-soft);
+  --color-teal-glow: var(--app-teal-glow);
 
   /* Evidence basis */
-  --color-observation: #0f8a7a;
-  --color-observation-muted: #e7f7f4;
-  --color-observation-border: #9fded4;
-  --color-observation-foreground: #0b5f56;
+  --color-observation: var(--app-observation);
+  --color-observation-muted: var(--app-observation-muted);
+  --color-observation-border: var(--app-observation-border);
+  --color-observation-foreground: var(--app-observation-foreground);
 
-  --color-model-output: #5b6fd6;
-  --color-model-output-muted: #eef1fb;
-  --color-model-output-border: #c7d0f2;
-  --color-model-output-foreground: #3f529f;
+  --color-model-output: var(--app-model-output);
+  --color-model-output-muted: var(--app-model-output-muted);
+  --color-model-output-border: var(--app-model-output-border);
+  --color-model-output-foreground: var(--app-model-output-foreground);
 
-  --color-interpretation: #d97706;
-  --color-interpretation-muted: #fff8e8;
-  --color-interpretation-border: #f2d28a;
-  --color-interpretation-foreground: #8a5a00;
+  --color-interpretation: var(--app-interpretation);
+  --color-interpretation-muted: var(--app-interpretation-muted);
+  --color-interpretation-border: var(--app-interpretation-border);
+  --color-interpretation-foreground: var(--app-interpretation-foreground);
 
   /* Assessment / status */
-  --color-suspect: #dc5a2a;
-  --color-suspect-muted: #fff1ec;
-  --color-suspect-border: #f2c2b3;
-  --color-suspect-foreground: #a63d16;
+  --color-suspect: var(--app-suspect);
+  --color-suspect-muted: var(--app-suspect-muted);
+  --color-suspect-border: var(--app-suspect-border);
+  --color-suspect-foreground: var(--app-suspect-foreground);
 
-  --color-missing: #7b8a98;
-  --color-missing-muted: #f4f7f9;
-  --color-missing-border: #d7e0e7;
+  --color-missing: var(--app-missing);
+  --color-missing-muted: var(--app-missing-muted);
+  --color-missing-border: var(--app-missing-border);
 
   /* Workflow */
-  --color-status-queued: #7b8a98;
-  --color-status-running: #1f7a8c;
-  --color-status-completed: #0f8a7a;
-  --color-status-failed: #c44b2b;
+  --color-status-queued: var(--app-status-queued);
+  --color-status-running: var(--app-status-running);
+  --color-status-completed: var(--app-status-completed);
+  --color-status-failed: var(--app-status-failed);
 
   /* AQI (CPCB-inspired categories for PM2.5/AQI context display) */
-  --color-aqi-good: #2e9b5f;
-  --color-aqi-satisfactory: #7fbf3f;
-  --color-aqi-moderate: #e0b400;
-  --color-aqi-poor: #e67e22;
-  --color-aqi-very-poor: #d64545;
-  --color-aqi-severe: #7a2e6b;
+  --color-aqi-good: var(--app-aqi-good);
+  --color-aqi-satisfactory: var(--app-aqi-satisfactory);
+  --color-aqi-moderate: var(--app-aqi-moderate);
+  --color-aqi-poor: var(--app-aqi-poor);
+  --color-aqi-very-poor: var(--app-aqi-very-poor);
+  --color-aqi-severe: var(--app-aqi-severe);
 
   /* Focus / ring */
-  --color-ring: #1f7a8c;
-  --color-ring-offset: #ffffff;
+  --color-ring: var(--app-ring);
+  --color-ring-offset: var(--app-ring-offset);
 
   /* Chart */
-  --color-chart-grid: #dbe6ee;
-  --color-chart-axis: #6a7b8a;
-  --color-chart-1: #0f8a7a;
-  --color-chart-2: #1f7a8c;
-  --color-chart-3: #d97706;
-  --color-chart-4: #dc5a2a;
-  --color-chart-5: #5b6fd6;
+  --color-chart-grid: var(--app-chart-grid);
+  --color-chart-axis: var(--app-chart-axis);
+  --color-chart-1: var(--app-chart-1);
+  --color-chart-2: var(--app-chart-2);
+  --color-chart-3: var(--app-chart-3);
+  --color-chart-4: var(--app-chart-4);
+  --color-chart-5: var(--app-chart-5);
 
   /* Radii */
   --radius-sm: 4px;
@@ -105,13 +110,449 @@
   --color-popover: var(--color-panel);
   --color-popover-foreground: var(--color-foreground);
   --color-primary: var(--color-accent-brand);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: var(--app-primary-foreground);
   --color-secondary: var(--color-surface-muted);
   --color-secondary-foreground: var(--color-foreground);
   --color-accent: var(--color-surface-muted);
   --color-accent-foreground: var(--color-foreground);
+  --color-context-foreground: var(--app-context-foreground);
   --color-destructive: var(--color-suspect);
   --color-input: var(--color-border);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Core surfaces */
+  --app-canvas: #eef4f7;
+  --app-panel: #ffffff;
+  --app-panel-2: #f7fafc;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f3f7fa;
+  --app-surface-inset: #edf3f7;
+  --app-elevated: #ffffff;
+  --app-border: #d7e3ec;
+  --app-border-strong: #9fb3c5;
+
+  /* Text */
+  --app-foreground: #142230;
+  --app-foreground-muted: #556676;
+  --app-foreground-subtle: #708294;
+  --app-primary-foreground: #ffffff;
+  --app-context-foreground: #166477;
+
+  /* Brand / atmosphere */
+  --app-accent-brand: #1f7a8c;
+  --app-accent-brand-hover: #166477;
+  --app-accent-brand-muted: #e6f4f7;
+  --app-accent-brand-border: #9fd0da;
+  --app-navy: #102a43;
+  --app-navy-soft: #163a5a;
+  --app-teal-glow: #2ec4b6;
+  --app-accent-bright: #7fe3d6;
+
+  /* Evidence basis */
+  --app-observation: #0f8a7a;
+  --app-observation-muted: #e7f7f4;
+  --app-observation-border: #9fded4;
+  --app-observation-foreground: #0b5f56;
+
+  --app-model-output: #5b6fd6;
+  --app-model-output-muted: #eef1fb;
+  --app-model-output-border: #c7d0f2;
+  --app-model-output-foreground: #3f529f;
+
+  --app-interpretation: #d97706;
+  --app-interpretation-muted: #fff8e8;
+  --app-interpretation-border: #f2d28a;
+  --app-interpretation-foreground: #8a5a00;
+
+  --app-suspect: #dc5a2a;
+  --app-suspect-muted: #fff1ec;
+  --app-suspect-border: #f2c2b3;
+  --app-suspect-foreground: #a63d16;
+
+  --app-missing: #7b8a98;
+  --app-missing-muted: #f4f7f9;
+  --app-missing-border: #d7e0e7;
+
+  /* Workflow */
+  --app-status-queued: #7b8a98;
+  --app-status-running: #1f7a8c;
+  --app-status-completed: #0f8a7a;
+  --app-status-failed: #c44b2b;
+
+  /* AQI / PM2.5 concentration context */
+  --app-aqi-good: #2e9b5f;
+  --app-aqi-satisfactory: #7fbf3f;
+  --app-aqi-moderate: #e0b400;
+  --app-aqi-poor: #e67e22;
+  --app-aqi-very-poor: #d64545;
+  --app-aqi-severe: #7a2e6b;
+
+  /* Focus / chart */
+  --app-ring: #1f7a8c;
+  --app-ring-offset: #ffffff;
+  --app-chart-grid: #dbe6ee;
+  --app-chart-axis: #6a7b8a;
+  --app-chart-1: #0f8a7a;
+  --app-chart-2: #1f7a8c;
+  --app-chart-3: #d97706;
+  --app-chart-4: #dc5a2a;
+  --app-chart-5: #5b6fd6;
+
+  /* Body / interaction */
+  --app-body-from: #eef5f8;
+  --app-body-to: #edf2f6;
+  --app-body-glow-teal: rgba(31, 122, 140, 0.10);
+  --app-body-glow-navy: rgba(16, 42, 67, 0.06);
+  --app-link-underline: rgba(31, 122, 140, 0.4);
+  --app-selection-bg: #d7edf1;
+  --app-selection-foreground: #102a30;
+  --app-scrollbar-thumb: #b8cad6;
+  --app-shadow-strong: rgba(16, 42, 67, 0.18);
+  --app-shadow-medium: rgba(16, 42, 67, 0.10);
+  --app-shadow-soft: rgba(15, 23, 42, 0.03);
+  --app-shadow-card: rgba(15, 23, 42, 0.04);
+  --app-shadow-teal: rgba(46, 196, 182, 0.25);
+
+  /* Hero surfaces */
+  --app-hero-from: #102a43;
+  --app-hero-mid: #163e5c;
+  --app-hero-to: #1f6f82;
+  --app-hero-subtle-from: #14324d;
+  --app-hero-subtle-to: #1a4a63;
+  --app-hero-border: #1e4f70;
+  --app-hero-text: #f4f8fb;
+  --app-hero-muted: #c9dced;
+  --app-hero-label: #9fd0da;
+  --app-hero-glow-teal: rgba(46, 196, 182, 0.28);
+  --app-hero-glow-blue: rgba(96, 165, 250, 0.20);
+  --app-hero-glow-teal-soft: rgba(46, 196, 182, 0.10);
+  --app-hero-glow-amber: rgba(224, 180, 0, 0.10);
+  --app-hero-glass: rgba(255, 255, 255, 0.10);
+  --app-hero-glass-strong: rgba(255, 255, 255, 0.16);
+  --app-hero-glass-hover: rgba(255, 255, 255, 0.20);
+  --app-hero-glow-soft: rgba(46, 196, 182, 0.16);
+
+  /* Navigation / sidebar surfaces */
+  --app-sidebar-from: #0d2440;
+  --app-sidebar-mid: #143756;
+  --app-sidebar-to: #163d5d;
+  --app-sidebar-border: #234a67;
+  --app-sidebar-border-soft: #2a4e6e;
+  --app-sidebar-text: #e7f1f8;
+  --app-sidebar-muted: #9fc2d8;
+  --app-sidebar-label: #7fa6c2;
+  --app-sidebar-nav: #bfd3e3;
+  --app-sidebar-nav-hover: #cfe6f3;
+  --app-sidebar-panel: rgba(12, 34, 56, 0.60);
+  --app-sidebar-glass: rgba(255, 255, 255, 0.06);
+  --app-sidebar-glass-strong: rgba(255, 255, 255, 0.10);
+  --app-sidebar-active-border: rgba(58, 143, 160, 0.60);
+  --app-sidebar-active-from: rgba(31, 122, 140, 0.38);
+  --app-sidebar-active-to: rgba(46, 196, 182, 0.10);
+  --app-sidebar-icon-border: rgba(74, 169, 186, 0.50);
+  --app-sidebar-icon-bg: rgba(27, 95, 115, 0.40);
+  --app-sidebar-status-success: #7fbf3f;
+  --app-sidebar-status-warning: #f2c36b;
+  --app-sidebar-status-error: #f28b6b;
+
+  /* Mode / theme controls on dark navigation */
+  --app-control-dark: #0b2238;
+  --app-control-dark-border: #3a5f7d;
+  --app-control-dark-muted: #9fc2d8;
+  --app-control-dark-hover-bg: #163a5a;
+  --app-control-dark-label: #8eb2c9;
+
+  /* Map surfaces and overlays */
+  --app-map-surface: #dfeaf0;
+  --app-map-header-from: #f9fcfe;
+  --app-map-header-to: #edf4f8;
+  --app-map-panel: #fbfdff;
+  --app-map-panel-soft: #f3f7fa;
+  --app-map-border: #c9dbe6;
+  --app-map-border-strong: #b8ccd9;
+  --app-map-strong: #163a5a;
+  --app-map-muted: #5f7385;
+  --app-map-legend: #41586d;
+  --app-map-halo: #ffffff;
+  --app-map-selection: #22d3ee;
+  --app-map-selection-edge: #083344;
+  --app-map-wind-line: #22d3ee;
+  --app-map-wind-shadow: #082f49;
+  --app-map-wind-head: #22d3ee;
+  --app-map-wind-head-inner: #67e8f9;
+  --app-map-fire: #f97316;
+  --app-map-fire-edge: #7c2d12;
+  --app-map-fire-core: #fde68a;
+  --app-map-attribution: rgba(255, 255, 255, 0.82);
+  --app-map-grid-line: rgba(90, 110, 125, 0.10);
+  --app-map-icon-shadow: rgba(0, 0, 0, 0.42);
+  --app-map-warning-bg: #fff8e8;
+  --app-map-warning-text: #8a5a00;
+  --app-map-danger-text: #7a2e2e;
+  --app-map-live-note-bg: #f3f7fa;
+  --app-map-live-note-text: #5f7385;
+
+  /* Chart surfaces */
+  --app-chart-panel: #ffffff;
+  --app-chart-panel-from: #fcfeff;
+  --app-chart-panel-to: #f6fafc;
+  --app-chart-axis-line: #bfd1dd;
+  --app-chart-pointer: #7a9bb0;
+  --app-chart-tooltip: rgba(255, 255, 255, 0.96);
+  --app-chart-tooltip-border: #cfe0ea;
+  --app-chart-mark-bg: rgba(255, 248, 232, 0.9);
+  --app-chart-mark-area: rgba(214, 69, 69, 0.04);
+  --app-chart-line-shadow: rgba(15, 138, 122, 0.18);
+  --app-chart-line-shadow-strong: rgba(15, 138, 122, 0.25);
+  --app-chart-area-top: rgba(15, 138, 122, 0.28);
+  --app-chart-area-mid: rgba(31, 122, 140, 0.10);
+  --app-chart-area-bottom: rgba(31, 122, 140, 0.01);
+  --app-chart-peak-border: #f2d28a;
+  --app-chart-peak-from: #fffaf0;
+  --app-chart-peak-to: #fff4dc;
+  --app-chart-peak-label: #8a5a00;
+  --app-chart-peak-value: #a04a12;
+  --app-chart-peak-note: #8a6a3a;
+
+  /* Neutral context tiles */
+  --app-context-teal-bg: #e7f7f4;
+  --app-context-teal-border: #bde3db;
+  --app-context-teal-text: #0f6f64;
+  --app-context-amber-bg: #fff8e8;
+  --app-context-amber-border: #f2dba7;
+  --app-context-amber-text: #a16207;
+  --app-context-navy-bg: #edf3f8;
+  --app-context-navy-border: #c9d9e8;
+  --app-context-navy-text: #1e4f73;
+  --app-note-bg: #fffaf5;
+  --app-note-border: #eadfd2;
+  --app-note-bg-cool: #f6fafc;
+  --app-note-border-cool: #d7e5ee;
+  --app-status-dot-muted: #94a3b3;
+  --app-callout-bg: #edf5f9;
+  --app-callout-border: #bfd7e3;
+  --app-callout-text: #355a74;
+}
+
+:root[data-theme="dark"],
+:root.dark {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --app-canvas: #07131d;
+  --app-panel: #0e2030;
+  --app-panel-2: #10273a;
+  --app-surface: #11283a;
+  --app-surface-muted: #102334;
+  --app-surface-inset: #0a1b28;
+  --app-elevated: #132c3f;
+  --app-border: #213b50;
+  --app-border-strong: #365670;
+
+  /* Text */
+  --app-foreground: #e8f1f6;
+  --app-foreground-muted: #9fb5c6;
+  --app-foreground-subtle: #7892a6;
+  --app-primary-foreground: #042530;
+  --app-context-foreground: #b9f0f2;
+
+  /* Brand / atmosphere */
+  --app-accent-brand: #4bc7c9;
+  --app-accent-brand-hover: #6fd8d5;
+  --app-accent-brand-muted: #123844;
+  --app-accent-brand-border: #2c6d75;
+  --app-navy: #071826;
+  --app-navy-soft: #12334b;
+  --app-teal-glow: #4bd8cc;
+  --app-accent-bright: #9ff0e5;
+
+  /* Evidence basis */
+  --app-observation: #4bd6bd;
+  --app-observation-muted: #0f3736;
+  --app-observation-border: #236b63;
+  --app-observation-foreground: #8ee6d8;
+
+  --app-model-output: #9aabff;
+  --app-model-output-muted: #1b2650;
+  --app-model-output-border: #3c4a8a;
+  --app-model-output-foreground: #c2cbff;
+
+  --app-interpretation: #f2b545;
+  --app-interpretation-muted: #3b2b12;
+  --app-interpretation-border: #7a5a22;
+  --app-interpretation-foreground: #f5cf8d;
+
+  --app-suspect: #f08763;
+  --app-suspect-muted: #43251e;
+  --app-suspect-border: #8c4430;
+  --app-suspect-foreground: #f4b49d;
+
+  --app-missing: #93a8b9;
+  --app-missing-muted: #1a2b39;
+  --app-missing-border: #3a5164;
+
+  /* Workflow */
+  --app-status-queued: #93a8b9;
+  --app-status-running: #4bc7c9;
+  --app-status-completed: #4bd6bd;
+  --app-status-failed: #f08763;
+
+  /* AQI / PM2.5 concentration context */
+  --app-aqi-good: #54b979;
+  --app-aqi-satisfactory: #9fd15c;
+  --app-aqi-moderate: #edc14a;
+  --app-aqi-poor: #f0954d;
+  --app-aqi-very-poor: #ec6a6a;
+  --app-aqi-severe: #b969a4;
+
+  /* Focus / chart */
+  --app-ring: #4bc7c9;
+  --app-ring-offset: #07131d;
+  --app-chart-grid: #243c50;
+  --app-chart-axis: #7892a6;
+  --app-chart-1: #4bd6bd;
+  --app-chart-2: #4bc7c9;
+  --app-chart-3: #f2b545;
+  --app-chart-4: #f08763;
+  --app-chart-5: #9aabff;
+
+  /* Body / interaction */
+  --app-body-from: #07131d;
+  --app-body-to: #091a26;
+  --app-body-glow-teal: rgba(46, 196, 182, 0.08);
+  --app-body-glow-navy: rgba(16, 42, 67, 0.18);
+  --app-link-underline: rgba(75, 199, 201, 0.45);
+  --app-selection-bg: #164953;
+  --app-selection-foreground: #e8fbfd;
+  --app-scrollbar-thumb: #2e4f65;
+  --app-shadow-strong: rgba(0, 8, 14, 0.46);
+  --app-shadow-medium: rgba(0, 8, 14, 0.34);
+  --app-shadow-soft: rgba(0, 8, 14, 0.24);
+  --app-shadow-card: rgba(0, 8, 14, 0.26);
+  --app-shadow-teal: rgba(46, 196, 182, 0.18);
+
+  /* Hero surfaces */
+  --app-hero-from: #071a28;
+  --app-hero-mid: #0d2b3f;
+  --app-hero-to: #145166;
+  --app-hero-subtle-from: #0a2133;
+  --app-hero-subtle-to: #10364b;
+  --app-hero-border: #1d4a67;
+  --app-hero-text: #e6f3f7;
+  --app-hero-muted: #b6cedd;
+  --app-hero-label: #9fd0da;
+  --app-hero-glow-teal: rgba(46, 196, 182, 0.20);
+  --app-hero-glow-blue: rgba(96, 165, 250, 0.14);
+  --app-hero-glow-teal-soft: rgba(46, 196, 182, 0.08);
+  --app-hero-glow-amber: rgba(224, 180, 0, 0.08);
+  --app-hero-glass: rgba(255, 255, 255, 0.08);
+  --app-hero-glass-strong: rgba(255, 255, 255, 0.12);
+  --app-hero-glass-hover: rgba(255, 255, 255, 0.16);
+  --app-hero-glow-soft: rgba(46, 196, 182, 0.12);
+
+  /* Navigation / sidebar surfaces */
+  --app-sidebar-from: #071722;
+  --app-sidebar-mid: #0b2131;
+  --app-sidebar-to: #102b3e;
+  --app-sidebar-border: #1b3b53;
+  --app-sidebar-border-soft: #22455f;
+  --app-sidebar-text: #e6f3f7;
+  --app-sidebar-muted: #8ba9bd;
+  --app-sidebar-label: #6f8fa5;
+  --app-sidebar-nav: #a9c4d5;
+  --app-sidebar-nav-hover: #d7e8f4;
+  --app-sidebar-panel: rgba(7, 22, 34, 0.66);
+  --app-sidebar-glass: rgba(255, 255, 255, 0.04);
+  --app-sidebar-glass-strong: rgba(255, 255, 255, 0.08);
+  --app-sidebar-active-border: rgba(75, 199, 201, 0.44);
+  --app-sidebar-active-from: rgba(46, 196, 182, 0.22);
+  --app-sidebar-active-to: rgba(46, 196, 182, 0.08);
+  --app-sidebar-icon-border: rgba(75, 199, 201, 0.38);
+  --app-sidebar-icon-bg: rgba(18, 56, 68, 0.60);
+  --app-sidebar-status-success: #7fbf3f;
+  --app-sidebar-status-warning: #f2c36b;
+  --app-sidebar-status-error: #f28b6b;
+
+  /* Mode / theme controls on dark navigation */
+  --app-control-dark: #0a1e2c;
+  --app-control-dark-border: #2b5069;
+  --app-control-dark-muted: #8ba9bd;
+  --app-control-dark-hover-bg: #12344a;
+  --app-control-dark-label: #7892a6;
+
+  /* Map surfaces and overlays */
+  --app-map-surface: #0c1e2b;
+  --app-map-header-from: #10293c;
+  --app-map-header-to: #0c2130;
+  --app-map-panel: #102636;
+  --app-map-panel-soft: #0d2231;
+  --app-map-border: #2a4559;
+  --app-map-border-strong: #365a74;
+  --app-map-strong: #a9e6ea;
+  --app-map-muted: #93adbf;
+  --app-map-legend: #c1d4e1;
+  --app-map-halo: #f2f8fb;
+  --app-map-selection: #4bd8e6;
+  --app-map-selection-edge: #7ce9f2;
+  --app-map-wind-line: #4bd8e6;
+  --app-map-wind-shadow: #061e2c;
+  --app-map-wind-head: #4bd8e6;
+  --app-map-wind-head-inner: #9ff0f7;
+  --app-map-fire: #fb8a3d;
+  --app-map-fire-edge: #a3471d;
+  --app-map-fire-core: #ffd58a;
+  --app-map-attribution: rgba(10, 30, 44, 0.86);
+  --app-map-grid-line: rgba(150, 190, 215, 0.10);
+  --app-map-icon-shadow: rgba(0, 0, 0, 0.72);
+  --app-map-warning-bg: #3b2b12;
+  --app-map-warning-text: #f5cf8d;
+  --app-map-danger-text: #f4b49d;
+  --app-map-live-note-bg: #0d2231;
+  --app-map-live-note-text: #93adbf;
+
+  /* Chart surfaces */
+  --app-chart-panel: #102636;
+  --app-chart-panel-from: #10293a;
+  --app-chart-panel-to: #0d2231;
+  --app-chart-axis-line: #2e4d63;
+  --app-chart-pointer: #6f8fa5;
+  --app-chart-tooltip: rgba(14, 32, 48, 0.96);
+  --app-chart-tooltip-border: #2b5069;
+  --app-chart-mark-bg: rgba(59, 43, 18, 0.92);
+  --app-chart-mark-area: rgba(236, 106, 106, 0.08);
+  --app-chart-line-shadow: rgba(75, 214, 189, 0.18);
+  --app-chart-line-shadow-strong: rgba(75, 214, 189, 0.26);
+  --app-chart-area-top: rgba(75, 214, 189, 0.22);
+  --app-chart-area-mid: rgba(75, 199, 201, 0.08);
+  --app-chart-area-bottom: rgba(75, 199, 201, 0.01);
+  --app-chart-peak-border: #7a5a22;
+  --app-chart-peak-from: #3b2b12;
+  --app-chart-peak-to: #2d2110;
+  --app-chart-peak-label: #f5cf8d;
+  --app-chart-peak-value: #f6a768;
+  --app-chart-peak-note: #d6bd8f;
+
+  /* Neutral context tiles */
+  --app-context-teal-bg: #0f3736;
+  --app-context-teal-border: #236b63;
+  --app-context-teal-text: #8ee6d8;
+  --app-context-amber-bg: #3b2b12;
+  --app-context-amber-border: #7a5a22;
+  --app-context-amber-text: #f5cf8d;
+  --app-context-navy-bg: #102b3e;
+  --app-context-navy-border: #2c5571;
+  --app-context-navy-text: #a9d3e8;
+  --app-note-bg: #2d2418;
+  --app-note-border: #5a4a32;
+  --app-note-bg-cool: #102b3e;
+  --app-note-border-cool: #2c5571;
+  --app-status-dot-muted: #7892a6;
+  --app-callout-bg: #123844;
+  --app-callout-border: #2c6d75;
+  --app-callout-text: #b9f0f2;
 }
 
 @layer base {
@@ -128,6 +569,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    transition: background-color var(--duration-ui) var(--ease-out-ui), color var(--duration-ui) var(--ease-out-ui);
   }
 
   body {
@@ -137,9 +579,9 @@
     min-height: 100vh;
     overflow-x: hidden;
     background-image:
-      radial-gradient(1200px 500px at 15% -10%, rgba(31, 122, 140, 0.10), transparent 60%),
-      radial-gradient(900px 420px at 90% 0%, rgba(16, 42, 67, 0.06), transparent 60%),
-      linear-gradient(180deg, #eef5f8 0%, #edf2f6 100%);
+      radial-gradient(1200px 500px at 15% -10%, var(--app-body-glow-teal), transparent 60%),
+      radial-gradient(900px 420px at 90% 0%, var(--app-body-glow-navy), transparent 60%),
+      linear-gradient(180deg, var(--app-body-from) 0%, var(--app-body-to) 100%);
   }
 
   #root {
@@ -152,11 +594,14 @@
     letter-spacing: -0.01em;
   }
 
-  a { color: var(--color-accent-brand); text-decoration-color: rgba(31, 122, 140, 0.4); }
+  a {
+    color: var(--color-accent-brand);
+    text-decoration-color: var(--app-link-underline);
+  }
 
   code, pre, .font-mono { font-family: var(--font-mono); }
 
-  ::selection { background: #d7edf1; color: #102a30; }
+  ::selection { background: var(--app-selection-bg); color: var(--app-selection-foreground); }
 
   :focus-visible {
     outline: 2px solid var(--color-ring);
@@ -167,11 +612,17 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #b8cad6 transparent;
+    scrollbar-color: var(--app-scrollbar-thumb) transparent;
   }
   .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #b8cad6; border-radius: 3px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: var(--app-scrollbar-thumb); border-radius: 3px; }
+
+  .theme-surface {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: var(--duration-ui);
+    transition-timing-function: var(--ease-out-ui);
+  }
 
   .transition-ui {
     transition-property: color, background-color, border-color, opacity, box-shadow, transform;
@@ -199,48 +650,92 @@
   }
   .interactive-surface:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(16, 42, 67, 0.08);
+    box-shadow: 0 10px 24px var(--app-shadow-medium);
   }
   .interactive-surface:active {
     transition-duration: 120ms;
     transform: translateY(0) scale(0.997);
-    box-shadow: 0 2px 6px rgba(16, 42, 67, 0.06);
+    box-shadow: 0 2px 6px var(--app-shadow-soft);
   }
 
   .atmo-hero {
     background:
-      radial-gradient(900px 260px at 10% 10%, rgba(46, 196, 182, 0.28), transparent 55%),
-      radial-gradient(700px 260px at 85% 20%, rgba(96, 165, 250, 0.20), transparent 55%),
-      linear-gradient(135deg, #102a43 0%, #163e5c 45%, #1f6f82 100%);
-    color: #f4f8fb;
+      radial-gradient(900px 260px at 10% 10%, var(--app-hero-glow-teal), transparent 55%),
+      radial-gradient(700px 260px at 85% 20%, var(--app-hero-glow-blue), transparent 55%),
+      linear-gradient(135deg, var(--app-hero-from) 0%, var(--app-hero-mid) 45%, var(--app-hero-to) 100%);
+    color: var(--app-hero-text);
   }
   .atmo-hero-subtle {
     background:
-      radial-gradient(600px 180px at 10% 0%, rgba(46, 196, 182, 0.16), transparent 55%),
-      linear-gradient(135deg, #14324d 0%, #1a4a63 100%);
-    color: #f4f8fb;
+      radial-gradient(600px 180px at 10% 0%, var(--app-hero-glow-soft), transparent 55%),
+      linear-gradient(135deg, var(--app-hero-subtle-from) 0%, var(--app-hero-subtle-to) 100%);
+    color: var(--app-hero-text);
   }
   .glass-panel {
-    background: rgba(255, 255, 255, 0.78);
+    background: var(--app-hero-glass-strong);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
 
-  /* Leaflet tweaks to match AeroTrace theme */
+  .sidebar-surface {
+    background: linear-gradient(180deg, var(--app-sidebar-from) 0%, var(--app-sidebar-mid) 52%, var(--app-sidebar-to) 100%);
+    color: var(--app-sidebar-text);
+  }
+  .sidebar-active-surface {
+    border-color: var(--app-sidebar-active-border);
+    background: linear-gradient(135deg, var(--app-sidebar-active-from), var(--app-sidebar-active-to));
+    box-shadow: inset 0 1px 0 var(--app-hero-glass);
+  }
+  .mobile-nav-surface {
+    background: color-mix(in srgb, var(--app-sidebar-to) 96%, transparent);
+    border-color: var(--app-sidebar-border);
+  }
+
+  /* Leaflet tweaks to match the active AeroTrace theme */
+  .aerotrace-map .leaflet-container { background: var(--app-map-surface); }
   .aerotrace-map .leaflet-control-zoom a {
-    color: #163a5a;
-    border-color: #d7e3ec;
+    color: var(--app-map-strong);
+    border-color: var(--app-map-border);
+    background: var(--app-map-panel);
+  }
+  .aerotrace-map .leaflet-control-zoom a:hover {
+    background: var(--app-map-panel-soft);
+    color: var(--app-map-strong);
   }
   .aerotrace-map .leaflet-popup-content-wrapper {
     border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(16, 42, 67, 0.16);
-    border: 1px solid #d7e3ec;
+    box-shadow: 0 10px 28px var(--app-shadow-medium);
+    border: 1px solid var(--app-map-border);
+    background: var(--app-map-panel);
+    color: var(--app-foreground);
     padding: 0;
   }
   .aerotrace-map .leaflet-popup-content { margin: 0; min-width: 220px; }
-  .aerotrace-map .leaflet-popup-tip { box-shadow: none; }
+  .aerotrace-map .leaflet-popup-tip {
+    background: var(--app-map-panel);
+    box-shadow: none;
+  }
   .aerotrace-map .leaflet-control-attribution {
-    background: rgba(255,255,255,0.82);
+    background: var(--app-map-attribution);
+    color: var(--app-map-muted);
     font-size: 10px;
+  }
+  .aerotrace-map .leaflet-control-attribution a { color: var(--app-accent-brand); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  .theme-surface,
+  .transition-ui,
+  .press-feedback,
+  .interactive-surface,
+  .atmo-hero,
+  .atmo-hero-subtle,
+  .aerotrace-map,
+  .aerotrace-map .leaflet-control-zoom a,
+  .aerotrace-map .leaflet-popup-content-wrapper {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

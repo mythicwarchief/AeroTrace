@@ -48,35 +48,35 @@ export function OverviewPage({
   return (
     <div className="flex flex-col gap-6">
       {/* Hero */}
-      <div className="atmo-hero relative overflow-hidden rounded-2xl border border-[#1e4f70] px-6 py-6 shadow-[0_14px_40px_rgba(16,42,67,0.16)]">
-        <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#2ec4b6]/12 blur-2xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute bottom-[-30px] left-[35%] size-40 rounded-full bg-[#e0b400]/10 blur-2xl" aria-hidden="true" />
+      <div className="atmo-hero relative overflow-hidden rounded-2xl border border-[var(--app-hero-border)] px-6 py-6 shadow-[0_14px_40px_var(--app-shadow-strong)]">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[var(--app-hero-glow-teal)] blur-2xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute bottom-[-30px] left-[35%] size-40 rounded-full bg-[var(--app-hero-glow-amber)] blur-2xl" aria-hidden="true" />
         <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#bfe7ef]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--app-hero-glass)] bg-[var(--app-hero-glass)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--app-hero-label)]">
               <Wind className="size-3.5" aria-hidden="true" />
               Atmospheric intelligence workspace
             </p>
-            <h2 className="mt-3 text-[28px] font-semibold tracking-[-0.02em] text-white sm:text-[34px]">
+            <h2 className="mt-3 text-[28px] font-semibold tracking-[-0.02em] text-[var(--app-hero-text)] sm:text-[34px]">
               Trace pollution. Inspect evidence. Stay honest.
             </h2>
-            <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[#c9dced]">
+            <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[var(--app-hero-muted)]">
               AeroTrace brings together ground observations, meteorological context, and evidence-linked hypotheses for Delhi-NCR PM2.5 investigations. {isDemo ? "You are viewing a clearly labeled synthetic demo case." : "You are viewing live metadata from configured sources."}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <button type="button" onClick={() => onNavigate("investigation")} className="press-feedback inline-flex items-center gap-2 rounded-lg bg-[#2ec4b6] px-4 py-2.5 text-[13px] font-medium text-[#082a30] shadow-[0_6px_16px_rgba(46,196,182,0.25)] hover:bg-[#5ad8ca]">
+              <button type="button" onClick={() => onNavigate("investigation")} className="press-feedback inline-flex items-center gap-2 rounded-lg bg-[var(--app-teal-glow)] px-4 py-2.5 text-[13px] font-medium text-[var(--app-navy)] shadow-[0_6px_16px_var(--app-shadow-teal)] hover:brightness-110">
                 Open investigation workspace <ArrowRight className="size-4" aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => onNavigate("evidence")} className="press-feedback inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/8 px-4 py-2.5 text-[13px] font-medium text-white hover:bg-white/12">
+              <button type="button" onClick={() => onNavigate("evidence")} className="press-feedback inline-flex items-center gap-2 rounded-lg border border-[var(--app-hero-glass-strong)] bg-[var(--app-hero-glass)] px-4 py-2.5 text-[13px] font-medium text-[var(--app-hero-text)] hover:bg-[var(--app-hero-glass-hover)]">
                 View evidence library
               </button>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <HeroMetric label="Scope" value={isDemo ? investigation.region : "Delhi-NCR"} detail={isDemo ? investigation.pollutant : "PM2.5"} icon={<MapPinned className="size-4" />} accent="#7fe3d6" />
-            <HeroMetric label="Workflow" value={isDemo ? statusLabel(investigation.workflowStatus) : "Unavailable"} detail={isDemo ? "Synthetic demo state" : "No live run connected"} icon={<Activity className="size-4" />} accent="#f2c36b" />
-            <HeroMetric label="Sources" value={coverage ? `${source.available}/${source.total}` : "?"} detail={coverage ? source.label : "Coverage unavailable"} icon={<Database className="size-4" />} accent="#93c5fd" />
-            <HeroMetric label="Stations" value={stationCount === null ? "?" : formatCount(stationCount)} detail={stationCount === null ? "Metadata unavailable" : "Station records"} icon={<Radio className="size-4" />} accent="#86efac" />
+            <HeroMetric label="Scope" value={isDemo ? investigation.region : "Delhi-NCR"} detail={isDemo ? investigation.pollutant : "PM2.5"} icon={<MapPinned className="size-4" />} accent="var(--app-accent-bright)" />
+            <HeroMetric label="Workflow" value={isDemo ? statusLabel(investigation.workflowStatus) : "Unavailable"} detail={isDemo ? "Synthetic demo state" : "No live run connected"} icon={<Activity className="size-4" />} accent="var(--app-sidebar-status-warning)" />
+            <HeroMetric label="Sources" value={coverage ? `${source.available}/${source.total}` : "?"} detail={coverage ? source.label : "Coverage unavailable"} icon={<Database className="size-4" />} accent="var(--app-chart-5)" />
+            <HeroMetric label="Stations" value={stationCount === null ? "?" : formatCount(stationCount)} detail={stationCount === null ? "Metadata unavailable" : "Station records"} icon={<Radio className="size-4" />} accent="var(--app-aqi-satisfactory)" />
           </div>
         </div>
       </div>
@@ -85,54 +85,54 @@ export function OverviewPage({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <SectionCard
           title="PM2.5 concentration context"
-          description="Visual reference scale for concentration bands (?g/m?). This is concentration context, not the CPCB AQI index value."
+          description="Visual reference scale for concentration bands (µg/m³). This is concentration context, not the CPCB AQI index value."
           contentClassName="px-5 py-4"
         >
           <div className="grid gap-3 sm:grid-cols-6">
-            <Band color="#2e9b5f" label="Good" range="0?30" />
-            <Band color="#7fbf3f" label="Satisfactory" range="31?60" />
-            <Band color="#e0b400" label="Moderate" range="61?90" />
-            <Band color="#e67e22" label="Poor" range="91?120" />
-            <Band color="#d64545" label="Very poor" range="121?250" />
-            <Band color="#7a2e6b" label="Severe" range=">250" />
+            <Band color="var(--app-aqi-good)" label="Good" range="0–30" />
+            <Band color="var(--app-aqi-satisfactory)" label="Satisfactory" range="31–60" />
+            <Band color="var(--app-aqi-moderate)" label="Moderate" range="61–90" />
+            <Band color="var(--app-aqi-poor)" label="Poor" range="91–120" />
+            <Band color="var(--app-aqi-very-poor)" label="Very poor" range="121–250" />
+            <Band color="var(--app-aqi-severe)" label="Severe" range=">250" />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-foreground-muted">
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><span className="size-2 rounded-full bg-[#0f8a7a]" /> Observation evidence</span>
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><span className="size-2 rounded-full bg-[#5b6fd6]" /> Model output</span>
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><span className="size-2 rounded-full bg-[#d97706]" /> Interpretation</span>
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><Flame className="size-3 text-[#dc5a2a]" /> Fire context (when available)</span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><span className="size-2 rounded-full bg-observation" /> Observation evidence</span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><span className="size-2 rounded-full bg-model-output" /> Model output</span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><span className="size-2 rounded-full bg-interpretation" /> Interpretation</span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted/50 px-2.5 py-1.5"><Flame className="size-3 text-suspect" /> Fire context (when available)</span>
           </div>
         </SectionCard>
 
         <SectionCard
           title="Spatial preview"
           description="Open the Investigation workspace for the interactive map, layers, and station-level context."
-          action={<button type="button" onClick={() => onNavigate("investigation")} className="press-feedback inline-flex items-center gap-1.5 rounded-md border border-[#9fd0da] bg-[#edf8fa] px-3 py-2 text-[12px] font-medium text-[#166477] hover:bg-[#e1f2f5]">Open map <ArrowRight className="size-3.5" aria-hidden="true" /></button>}
+          action={<button type="button" onClick={() => onNavigate("investigation")} className="press-feedback inline-flex items-center gap-1.5 rounded-md border border-accent-brand-border bg-accent-brand-muted px-3 py-2 text-[12px] font-medium text-accent-brand hover:brightness-110">Open map <ArrowRight className="size-3.5" aria-hidden="true" /></button>}
           contentClassName="p-0"
         >
           <button type="button" onClick={() => onNavigate("investigation")} className="group relative block w-full overflow-hidden rounded-b-lg text-left">
-            <div className="h-[170px] bg-[linear-gradient(135deg,#d9edf2_0%,#c7dde8_35%,#b9d4c5_65%,#dce8d6_100%)]">
+            <div className="h-[170px] bg-[linear-gradient(135deg,var(--app-map-header-from)_0%,var(--app-map-header-to)_35%,var(--app-map-surface)_65%,var(--app-map-panel-soft)_100%)]">
               <svg viewBox="0 0 600 220" className="h-full w-full" aria-hidden="true">
                 <defs>
                   <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(22,58,90,0.10)" strokeWidth="1"/>
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--app-map-grid-line)" strokeWidth="1"/>
                   </pattern>
                 </defs>
                 <rect width="600" height="220" fill="url(#grid)" />
-                <path d="M90,40 L260,35 L360,70 L420,150 L300,185 L140,165 Z" fill="rgba(31,122,140,0.10)" stroke="#1f7a8c" strokeWidth="2" strokeDasharray="6 5" />
-                <circle cx="210" cy="95" r="26" fill="rgba(214,69,69,0.18)" stroke="#d64545" />
-                <circle cx="290" cy="120" r="22" fill="rgba(230,126,34,0.18)" stroke="#e67e22" />
-                <circle cx="340" cy="88" r="18" fill="rgba(224,180,0,0.18)" stroke="#e0b400" />
-                <circle cx="170" cy="135" r="16" fill="rgba(127,191,63,0.2)" stroke="#7fbf3f" />
-                <circle cx="250" cy="145" r="14" fill="rgba(123,138,152,0.2)" stroke="#7b8a98" />
-                <path d="M120 80 L185 95" stroke="#5b8fd6" strokeWidth="2.5" />
-                <path d="M185 95 l-8 -4 l2 4 l-2 4 z" fill="#5b8fd6" />
-                <path d="M360 120 L300 115" stroke="#5b8fd6" strokeWidth="2.5" />
-                <path d="M300 115 l8 -4 l-2 4 l2 4 z" fill="#5b8fd6" />
-                <text x="24" y="200" fontSize="11" fill="#35556f" fontFamily="IBM Plex Sans, sans-serif">Delhi-NCR investigation area (illustrative preview)</text>
+                <path d="M90,40 L260,35 L360,70 L420,150 L300,185 L140,165 Z" fill="var(--app-context-teal-bg)" stroke="var(--app-accent-brand)" strokeWidth="2" strokeDasharray="6 5" />
+                <circle cx="210" cy="95" r="26" fill="var(--app-aqi-very-poor)" fillOpacity="0.18" stroke="var(--app-aqi-very-poor)" />
+                <circle cx="290" cy="120" r="22" fill="var(--app-aqi-poor)" fillOpacity="0.18" stroke="var(--app-aqi-poor)" />
+                <circle cx="340" cy="88" r="18" fill="var(--app-aqi-moderate)" fillOpacity="0.18" stroke="var(--app-aqi-moderate)" />
+                <circle cx="170" cy="135" r="16" fill="var(--app-aqi-satisfactory)" fillOpacity="0.20" stroke="var(--app-aqi-satisfactory)" />
+                <circle cx="250" cy="145" r="14" fill="var(--app-missing)" fillOpacity="0.20" stroke="var(--app-missing)" />
+                <path d="M120 80 L185 95" stroke="var(--app-chart-5)" strokeWidth="2.5" />
+                <path d="M185 95 l-8 -4 l2 4 l-2 4 z" fill="var(--app-chart-5)" />
+                <path d="M360 120 L300 115" stroke="var(--app-chart-5)" strokeWidth="2.5" />
+                <path d="M300 115 l8 -4 l-2 4 l2 4 z" fill="var(--app-chart-5)" />
+                <text x="24" y="200" fontSize="11" fill="var(--app-map-legend)" fontFamily="IBM Plex Sans, sans-serif">Delhi-NCR investigation area (illustrative preview)</text>
               </svg>
             </div>
-            <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-[#163a5a]/90 px-3 py-1.5 text-[11px] font-medium text-white shadow">
+            <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-[var(--app-navy-soft)]/90 px-3 py-1.5 text-[11px] font-medium text-[var(--app-hero-text)] shadow">
               Interactive map <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </div>
           </button>
@@ -161,8 +161,8 @@ export function OverviewPage({
                 <FieldRow label="Scope" value={scopeValue(investigation)} />
                 <FieldRow label="Window (UTC)" value={investigation.windowLabel} mono />
               </dl>
-              <div className="rounded-xl border border-[#cfe3ea] bg-[linear-gradient(180deg,#f3fafb,#edf6f8)] p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1f6f82]">Status note</p>
+              <div className="rounded-xl border border-[var(--app-callout-border)] bg-[linear-gradient(180deg,var(--app-callout-bg),var(--app-surface-muted))] p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-brand">Status note</p>
                 <p className="mt-2 text-[13px] leading-7 text-foreground-muted">{investigation.statusNote}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <NavChip label="View findings" onClick={() => onNavigate("findings")} />
@@ -204,7 +204,7 @@ export function OverviewPage({
                 <li key={key} className="flex items-start justify-between gap-4 border-b border-border pb-3 last:border-b-0 last:pb-0">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={cn("size-2.5 rounded-full", available ? "bg-[#2e9b5f]" : "bg-[#94a3b3]")} aria-hidden="true" />
+                      <span className={cn("size-2.5 rounded-full", available ? "bg-aqi-good" : "bg-[var(--app-status-dot-muted)]")} aria-hidden="true" />
                       <p className="text-[13px] font-medium text-foreground">{label}</p>
                     </div>
                     <p className="mt-1 pl-4 text-[12px] leading-5 text-foreground-muted">{detail}</p>
@@ -220,7 +220,7 @@ export function OverviewPage({
             <p className="mt-4 text-[12px] text-foreground-muted">Source status will appear when coverage loads.</p>
           ) : null}
           {isDemo ? (
-            <p className="mt-4 rounded-md border border-[#eadfd2] bg-[#fffaf5] px-3 py-2 text-[11px] leading-5 text-foreground-muted">
+            <p className="mt-4 rounded-md border border-[var(--app-note-border)] bg-[var(--app-note-bg)] px-3 py-2 text-[11px] leading-5 text-foreground-muted">
               Demo note: FIRMS is shown as unavailable/unknown context and is not treated as evidence.
             </p>
           ) : null}
@@ -256,20 +256,20 @@ export function OverviewPage({
 
 function HeroMetric({ label, value, detail, icon, accent }: { label: string; value: string; detail: string; icon: ReactNode; accent: string }) {
   return (
-    <div className="rounded-xl border border-white/12 bg-white/8 p-3.5 backdrop-blur-[2px]">
+    <div className="rounded-xl border border-[var(--app-hero-glass)] bg-[var(--app-hero-glass)] p-3.5 backdrop-blur-[2px]">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#b7d3e4]">{label}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--app-hero-label)]">{label}</p>
         <span style={{ color: accent }}>{icon}</span>
       </div>
-      <p className="mt-2 text-[22px] font-semibold tracking-[-0.01em] text-white">{value}</p>
-      <p className="mt-1 text-[11px] leading-4 text-[#b9cedd]">{detail}</p>
+      <p className="mt-2 text-[22px] font-semibold tracking-[-0.01em] text-[var(--app-hero-text)]">{value}</p>
+      <p className="mt-1 text-[11px] leading-4 text-[var(--app-hero-muted)]">{detail}</p>
     </div>
   );
 }
 
 function Band({ color, label, range }: { color: string; label: string; range: string }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-white">
+    <div className="overflow-hidden rounded-lg border border-border bg-panel">
       <div className="h-2.5" style={{ backgroundColor: color }} aria-hidden="true" />
       <div className="px-2.5 py-2">
         <p className="text-[11px] font-medium text-foreground">{label}</p>
@@ -284,7 +284,7 @@ function NavChip({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="press-feedback inline-flex items-center gap-1 rounded-md border border-[#b9d7de] bg-white/70 px-2.5 py-1.5 text-[11px] font-medium text-[#1a5f70] transition-colors duration-150 hover:bg-white"
+      className="press-feedback inline-flex items-center gap-1 rounded-md border border-accent-brand-border bg-[var(--app-hero-glass)] px-2.5 py-1.5 text-[11px] font-medium text-accent-brand transition-colors duration-150 hover:bg-[var(--app-hero-glass-strong)]"
     >
       {label}
       <ArrowRight className="size-3" aria-hidden="true" />
@@ -306,15 +306,15 @@ function ContextLink({
   accent: "teal" | "amber" | "navy";
 }) {
   const accentStyles = {
-    teal: "bg-[#e7f7f4] border-[#bde3db] text-[#0f6f64]",
-    amber: "bg-[#fff8e8] border-[#f2dba7] text-[#a16207]",
-    navy: "bg-[#edf3f8] border-[#c9d9e8] text-[#1e4f73]",
+    teal: "bg-[var(--app-context-teal-bg)] border-[var(--app-context-teal-border)] text-[var(--app-context-teal-text)]",
+    amber: "bg-[var(--app-context-amber-bg)] border-[var(--app-context-amber-border)] text-[var(--app-context-amber-text)]",
+    navy: "bg-[var(--app-context-navy-bg)] border-[var(--app-context-navy-border)] text-[var(--app-context-navy-text)]",
   } as const;
   return (
     <button
       type="button"
       onClick={onClick}
-      className="interactive-surface group rounded-xl border border-border bg-panel p-4 text-left shadow-[0_2px_8px_rgba(16,42,67,0.04)] hover:border-[#b9ccd8] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+      className="interactive-surface group rounded-xl border border-border bg-panel p-4 text-left shadow-[0_2px_8px_var(--app-shadow-card)] hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <div className="flex items-center justify-between gap-3">
         <div className={cn("flex size-10 items-center justify-center rounded-lg border", accentStyles[accent])}>

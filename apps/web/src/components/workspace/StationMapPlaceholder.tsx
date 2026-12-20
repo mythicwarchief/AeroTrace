@@ -48,7 +48,7 @@ export function MapPlaceholderSurface({
   return (
     <div
       className={cn(
-        "relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-lg border border-border bg-[linear-gradient(180deg,#fbfcfd_0%,#f3f6f8_100%)]",
+        "relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-lg border border-border bg-[linear-gradient(180deg,var(--app-map-panel)_0%,var(--app-map-panel-soft)_100%)]",
         className,
       )}
       role="img"
@@ -58,14 +58,14 @@ export function MapPlaceholderSurface({
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(90,110,125,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(90,110,125,0.10) 1px, transparent 1px)",
+            "linear-gradient(to right, var(--app-map-grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--app-map-grid-line) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
         }}
         aria-hidden="true"
       />
-      <div className="pointer-events-none absolute inset-x-10 top-10 h-px bg-[#c9d7e1]" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-12 left-16 h-24 w-24 rounded-full border border-[#c9d7e1]/80" aria-hidden="true" />
-      <div className="relative z-10 mx-6 max-w-sm rounded-lg border border-border bg-panel/95 px-5 py-4 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="pointer-events-none absolute inset-x-10 top-10 h-px bg-[var(--app-map-border)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute bottom-12 left-16 h-24 w-24 rounded-full border border-[var(--app-map-border)]/80" aria-hidden="true" />
+      <div className="relative z-10 mx-6 max-w-sm rounded-lg border border-border bg-panel/95 px-5 py-4 text-center shadow-[0_1px_2px_var(--app-shadow-card)]">
         <div className="mx-auto mb-3 flex size-9 items-center justify-center rounded-full border border-border bg-surface-muted text-foreground-muted">
           <MapPin className="size-4" aria-hidden="true" />
         </div>

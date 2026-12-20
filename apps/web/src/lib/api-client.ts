@@ -37,6 +37,11 @@ export interface RequestOptions {
   timeoutMs?: number;
 }
 
+interface RequestConfig extends RequestOptions {
+  method?: "GET" | "POST";
+  body?: unknown;
+}
+
 const DEFAULT_TIMEOUT_MS = 15000;
 
 function trimTrailingSlash(value: string): string {
@@ -154,7 +159,24 @@ function validateExpectedShape(path: string, payload: unknown): payload is Recor
         isRecord(payload.data_coverage) &&
         isRecord(payload.data_freshness)
       );
+    case "/api/v1/analysis/runs":
+      return (
+        typeof payload.analysis_id === "string" &&
+        typeof payload.dataset_id === "string" &&
+        Array.isArray(payload.episodes) &&
+        Array.isArray(payload.metrics) &&
+        Array.isArray(payload.evidence)
+      );
     default:
+      if (path.startsWith("/api/v1/investigations/") &&
+          !path.endsWith("/results") && !path.endsWith("/report")) {
+        return (
+          typeof payload.investigation_id === "string" &&
+          typeof payload.analysis_id === "string" &&
+          typeof payload.episode_id === "string" &&
+          ["queued", "running", "completed", "failed"].includes(String(payload.status))
+        );
+      }
       if (path.startsWith("/api/v1/stations")) {
         return Array.isArray(payload.items) && isRecord(payload.pagination);
       }
@@ -162,7 +184,7 @@ function validateExpectedShape(path: string, payload: unknown): payload is Recor
   }
 }
 
-async function requestJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function requestJson<T>(path: string, options: RequestConfig = {}): Promise<T> {
   const url = buildUrl(path);
 
   if (options.signal?.aborted) {
@@ -195,9 +217,18 @@ async function requestJson<T>(path: string, options: RequestOptions = {}): Promi
   }
 
   try {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+    };
+
+    if (options.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
+
     const response = await fetch(url, {
-      method: "GET",
-      headers: { Accept: "application/json" },
+      method: options.method ?? "GET",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: controller.signal,
     });
     const payload = await parseJsonSafe(response);
@@ -281,6 +312,42 @@ export const api = {
       options,
     );
   },
+
+  createAnalysis: (
+    body: import("@/types/api").AnalysisRunCreateDTO,
+    options?: RequestOptions,
+  ) =>
+    requestJson<import("@/types/api").AnalysisResultDTO>(
+      "/api/v1/analysis/runs",
+      { ...options, method: "POST", body },
+    ),
+
+  createInvestigation: (
+    body: import("@/types/api").InvestigationCreateDTO,
+    options?: RequestOptions,
+  ) =>
+    requestJson<import("@/types/api").InvestigationJobDTO>(
+      "/api/v1/investigations",
+      { ...options, method: "POST", body },
+    ),
+
+  getInvestigation: (
+    investigationId: string,
+    options?: RequestOptions,
+  ) =>
+    requestJson<import("@/types/api").InvestigationJobDTO>(
+      `/api/v1/investigations/${encodeURIComponent(investigationId)}`,
+      options,
+    ),
+
+  getInvestigationReport: (
+    investigationId: string,
+    options?: RequestOptions,
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/investigations/${encodeURIComponent(investigationId)}/results`,
+      options,
+    ),
 };
 
 export function formatApiError(error: unknown): string {

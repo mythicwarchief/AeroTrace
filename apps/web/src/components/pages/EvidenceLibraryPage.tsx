@@ -25,71 +25,74 @@ export function EvidenceLibraryPage({
   if (!isDemo) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="atmo-hero-subtle rounded-2xl border border-[#1e4f70] px-6 py-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9fd0da]">Evidence library</p>
-          <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-white">Evidence & provenance</h2>
-          <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[#c9dced]">Source records, relationships, and provenance appear here only when backed by a verified investigation result.</p>
-        </div>
-        <SectionCard
+        <Hero
+          eyebrow="Evidence library "
           title="Evidence library"
-          description="Source records, relationships, and provenance for investigation claims."
-        >
-          <EmptyState
-            title="No live evidence records"
-            description="Evidence is displayed only when returned by a verified API investigation result. This build does not fabricate evidence, relationships, or provenance."
-            className="py-10"
-          />
-        </SectionCard>
-        <SectionCard title="Evidence rules" description="How AeroTrace treats evidence.">
-          <ul className="grid gap-3 text-[13px] leading-6 text-foreground-muted sm:grid-cols-2">
-            <li className="rounded-md border border-border bg-surface-muted/30 px-3 py-3">Observations, model outputs, and interpretations are labeled separately.</li>
-            <li className="rounded-md border border-border bg-surface-muted/30 px-3 py-3">Missing evidence remains visible and is never treated as support.</li>
-            <li className="rounded-md border border-border bg-surface-muted/30 px-3 py-3">Provenance includes source, time window, and location context when known.</li>
-            <li className="rounded-md border border-border bg-surface-muted/30 px-3 py-3">Conflicting signals can coexist; the system may remain inconclusive.</li>
-          </ul>
-        </SectionCard>
+          description="Evidence records and relationships are shown only when available from the API."
+        />
+        <EmptyState
+          title="No live evidence records"
+          description="This build does not load investigation or report endpoints. Live mode stays limited to source coverage and station metadata returned by the API."
+        />
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="atmo-hero-subtle rounded-2xl border border-[#1e4f70] px-6 py-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9fd0da]">Evidence library ? Demo fixture</p>
-            <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-white">Evidence matrix & provenance</h2>
-            <p className="mt-2 max-w-3xl text-[13px] leading-6 text-[#c9dced]">
-              Review how evidence relates to candidate hypotheses. Relationships are explicit and evidence-based; missing records stay visible. This is a synthetic demo, not a real investigation result.
-            </p>
-          </div>
-          <Badge variant="demo" className="normal-case tracking-normal border-white/20 bg-white/10 text-white">Synthetic demo</Badge>
-        </div>
-      </div>
+      <Hero
+        eyebrow="Demo investigation "
+        title="Evidence library"
+        description="Static synthetic evidence used to review provenance, quality status, and relationships to candidate hypotheses."
+      />
 
-      <EvidenceMatrix
-        hypotheses={investigation.hypotheses}
+      <SectionCard
+        title="Case context"
+        description="Evidence is never presented as a measurement unless its source basis is explicit."
+        action={<Badge variant="demo" className="normal-case tracking-normal">Synthetic demo</Badge>}
+      >
+        <div className="grid gap-3 sm:grid-cols-3 text-[12px]">
+          <p><span className="font-semibold text-foreground">Investigation:</span> <span className="font-mono text-foreground-muted">{investigation.investigationId}</span></p>
+          <p><span className="font-semibold text-foreground">Region:</span> <span className="text-foreground-muted">{investigation.region}</span></p>
+          <p><span className="font-semibold text-foreground">Pollutant:</span> <span className="text-foreground-muted">{investigation.pollutant}</span></p>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Evidence relationships"
+        description="Cells show the recorded relationship between each evidence record and hypothesis. Select a cell to inspect provenance."
+      >
+        <EvidenceMatrix
+          hypotheses={investigation.hypotheses}
+          evidence={investigation.evidence}
+          selectedEvidenceId={selectedEvidenceId}
+          selectedHypothesisId={selectedHypothesisId}
+          onSelectEvidence={onSelectEvidence}
+          onSelectHypothesis={onSelectHypothesis}
+        />
+      </SectionCard>
+
+      <EvidenceDetailInspector
         evidence={investigation.evidence}
+        hypotheses={investigation.hypotheses}
         selectedEvidenceId={selectedEvidenceId}
         selectedHypothesisId={selectedHypothesisId}
         onSelectEvidence={onSelectEvidence}
         onSelectHypothesis={onSelectHypothesis}
       />
+    </div>
+  );
+}
 
-      <SectionCard
-        title="Evidence detail"
-        description="Provenance and per-hypothesis relationship for the selected record."
-      >
-        <EvidenceDetailInspector
-          evidence={investigation.evidence}
-          hypotheses={investigation.hypotheses}
-          selectedEvidenceId={selectedEvidenceId}
-          selectedHypothesisId={selectedHypothesisId}
-          onSelectEvidence={onSelectEvidence}
-          onSelectHypothesis={onSelectHypothesis}
-          embedded
-        />
-      </SectionCard>
+function Hero({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+  return (
+    <div className="atmo-hero-subtle relative overflow-hidden rounded-2xl border border-[var(--app-hero-border)] px-6 py-6 shadow-[0_14px_40px_var(--app-shadow-strong)]">
+      <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[var(--app-hero-glow-teal-soft)] blur-2xl" aria-hidden="true" />
+      <div className="relative">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--app-hero-label)]">{eyebrow}</p>
+        <h2 className="mt-2 text-[28px] font-semibold tracking-[-0.02em] text-[var(--app-hero-text)] sm:text-[32px]">{title}</h2>
+        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[var(--app-hero-muted)]">{description}</p>
+      </div>
     </div>
   );
 }

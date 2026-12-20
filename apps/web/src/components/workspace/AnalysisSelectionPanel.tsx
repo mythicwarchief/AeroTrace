@@ -1,49 +1,86 @@
-import { Database, Info } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Activity, Database } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import type { AnalysisRunCreateDTO } from "@/types/api";
 
-/**
- * Presentational analysis-run selector.
- *
- * Contract dependency (NOT wired): GET /api/v1/analysis/runs (cursor-paginated, optional region filter).
- * The item shape is unknown until the backend contract is confirmed, so this component accepts
- * a generic opaque option shape and renders only caller-provided labels/metadata.
- */
+type AnalysisSource = AnalysisRunCreateDTO["sources"][number];
 
-export interface AnalysisRunOption {
-  /** Opaque ID returned by the API. */
-  id: string;
-  /** Human-readable label supplied by the adapter/caller (never fabricated here). */
-  label: string;
-  /** Optional secondary metadata supplied by the adapter/caller. */
-  meta?: string | null;
-}
+const AVAILABLE_SOURCES: { id: AnalysisSource; label: string; description: string }[] = [
+  { id: "openaq", label: "OpenAQ", description: "Ground-level air quality observations" },
+  { id: "era5", label: "ERA5", description: "Meteorological reanalysis data" },
+  { id: "firms", label: "NASA FIRMS", description: "Satellite fire detections" },
+];
 
 export function AnalysisSelectionPanel({
-  options,
-  selectedId,
-  onSelect,
+  onCreate,
   loading = false,
   error = null,
   disabled = false,
 }: {
-  options: AnalysisRunOption[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  onCreate: (request: AnalysisRunCreateDTO) => void;
   loading?: boolean;
   error?: string | null;
   disabled?: boolean;
 }) {
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [region, setRegion] = useState("");
+  const [sources, setSources] = useState<AnalysisSource[]>(["openaq", "era5", "firms"]);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  function toggleSource(source: AnalysisSource) {
+    setSources((current) =>
+      current.includes(source)
+        ? current.filter((item) => item !== source)
+        : [...current, source],
+    );
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setValidationError(null);
+
+    if (!startTime || !endTime) {
+      setValidationError("Choose both a start and end date/time.");
+      return;
+    }
+
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
+      setValidationError("The selected date/time is invalid.");
+      return;
+    }
+
+    if (end <= start) {
+      setValidationError("The end date/time must be later than the start date/time.");
+      return;
+    }
+
+    if (sources.length === 0) {
+      setValidationError("Select at least one data source.");
+      return;
+    }
+
+    onCreate({
+      start_time: start.toISOString(),
+      end_time: end.toISOString(),
+      ...(region.trim() ? { region: region.trim() } : {}),
+      sources,
+    });
+  }
+
   return (
     <Card className="min-w-0">
       <CardHeader className="px-5 py-4">
         <div>
           <CardTitle className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-            Analysis run
+            Create analysis
           </CardTitle>
           <CardDescription className="mt-1 text-[12px] leading-5">
-            Select a persisted analysis run to investigate. Episodes are loaded from the selected analysis.
+            Choose the time window and environmental data sources for a new analysis.
           </CardDescription>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2 py-1 text-[10px] font-medium text-foreground-subtle">
@@ -51,64 +88,98 @@ export function AnalysisSelectionPanel({
           Step 1
         </span>
       </CardHeader>
+
       <CardContent className="px-5 py-4">
-        {loading ? (
-          <p className="text-[12px] text-foreground-muted">Loading analysis runs?</p>
-        ) : error ? (
-          <div className="rounded-md border border-suspect-border bg-suspect-muted/30 px-3 py-3 text-[12px] leading-6 text-foreground-muted">
-            <p className="font-medium text-suspect-foreground">Analysis runs unavailable</p>
-            <p className="mt-1">{error}</p>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block space-y-1.5">
+              <span className="text-[12px] font-medium text-foreground">Start date and time</span>
+              <input
+                type="datetime-local"
+                required
+                value={startTime}
+                disabled={disabled || loading}
+                onChange={(event) => setStartTime(event.target.value)}
+                className="min-h-10 w-full rounded-md border border-border bg-panel px-3 text-[12px] text-foreground outline-none transition-colors focus:border-accent-brand disabled:opacity-60"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-[12px] font-medium text-foreground">End date and time</span>
+              <input
+                type="datetime-local"
+                required
+                value={endTime}
+                disabled={disabled || loading}
+                onChange={(event) => setEndTime(event.target.value)}
+                className="min-h-10 w-full rounded-md border border-border bg-panel px-3 text-[12px] text-foreground outline-none transition-colors focus:border-accent-brand disabled:opacity-60"
+              />
+            </label>
           </div>
-        ) : options.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border-strong bg-surface-muted/20 px-4 py-5">
-            <div className="flex items-start gap-3">
-              <Info className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
-              <div>
-                <p className="text-[13px] font-medium text-foreground">No analysis runs loaded</p>
-                <p className="mt-1 text-[12px] leading-6 text-foreground-muted">
-                  This panel will list persisted analysis runs from <code className="font-mono text-[11px]">GET /api/v1/analysis/runs</code> once
-                  the endpoint is integrated. No analysis IDs are assumed or hardcoded.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <ul className="space-y-2" role="listbox" aria-label="Analysis runs">
-            {options.map((option) => {
-              const selected = option.id === selectedId;
-              return (
-                <li key={option.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={selected}
-                    disabled={disabled}
-                    onClick={() => onSelect(option.id)}
-                    className={cn(
-                      "press-feedback flex w-full items-start justify-between gap-3 rounded-md border px-3 py-3 text-left transition-all duration-150",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
-                      selected
-                        ? "border-accent-brand-border bg-accent-brand-muted/30 shadow-[inset_3px_0_0_var(--color-accent-brand),0_1px_2px_rgba(15,23,42,0.03)]"
-                        : "border-border bg-panel hover:border-border-strong hover:bg-surface-muted/30",
-                      disabled && "cursor-not-allowed opacity-60 hover:transform-none",
-                    )}
+
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium text-foreground">Region <span className="font-normal text-foreground-subtle">(optional)</span></span>
+            <input
+              type="text"
+              value={region}
+              placeholder="Enter a region supported by the backend"
+              disabled={disabled || loading}
+              onChange={(event) => setRegion(event.target.value)}
+              className="min-h-10 w-full rounded-md border border-border bg-panel px-3 text-[12px] text-foreground outline-none transition-colors placeholder:text-foreground-subtle focus:border-accent-brand disabled:opacity-60"
+            />
+          </label>
+
+          <fieldset className="space-y-2">
+            <legend className="text-[12px] font-medium text-foreground">Data sources</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {AVAILABLE_SOURCES.map((source) => {
+                const checked = sources.includes(source.id);
+                return (
+                  <label
+                    key={source.id}
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-3 transition-colors ${
+                      checked
+                        ? "border-accent-brand-border bg-accent-brand-muted/20"
+                        : "border-border bg-panel hover:border-border-strong"
+                    } ${disabled || loading ? "cursor-not-allowed opacity-60" : ""}`}
                   >
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-foreground">{option.label}</p>
-                      {option.meta ? <p className="mt-1 text-[11px] leading-5 text-foreground-muted">{option.meta}</p> : null}
-                      <p className="mt-1 font-mono text-[10px] text-foreground-subtle">{option.id}</p>
-                    </div>
-                    <span className={cn("mt-1 inline-flex size-4 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
-                      selected ? "border-accent-brand bg-accent-brand" : "border-border-strong bg-panel"
-                    )} aria-hidden="true">
-                      <span className={cn("size-1.5 rounded-full bg-white transition-transform duration-180", selected ? "scale-100" : "scale-0")} />
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled || loading}
+                      onChange={() => toggleSource(source.id)}
+                      className="mt-0.5 size-3.5 accent-[var(--accent-brand)]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[12px] font-medium text-foreground">{source.label}</span>
+                      <span className="mt-1 block text-[10px] leading-4 text-foreground-muted">{source.description}</span>
                     </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {(validationError || error) && (
+            <div role="alert" className="rounded-md border border-suspect-border bg-suspect-muted/30 px-3 py-2.5 text-[12px] leading-5 text-suspect-foreground">
+              {validationError || error}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+            <p className="text-[10px] leading-5 text-foreground-subtle">
+              Times are converted to UTC before submission.
+            </p>
+            <button
+              type="submit"
+              disabled={disabled || loading}
+              className="press-feedback inline-flex min-h-9 items-center gap-2 rounded-md border border-accent-brand-border bg-accent-brand px-3 py-2 text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Activity className="size-3.5" aria-hidden="true" />
+              {loading ? "Creating analysis..." : "Run analysis"}
+            </button>
+          </div>
+        </form>
       </CardContent>
     </Card>
   );

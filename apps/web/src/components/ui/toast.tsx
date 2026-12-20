@@ -59,7 +59,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.96 }}
               transition={reduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 420, damping: 30, mass: 0.8 }}
               className={cn(
-                "pointer-events-auto rounded-lg border px-3 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.08)]",
+                "pointer-events-auto rounded-lg border px-3 py-3 shadow-[0_8px_24px_var(--app-shadow-medium)]",
                 toneStyles[tone],
               )}
               role={tone === "error" ? "alert" : "status"}
@@ -77,7 +77,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
                 <button
                   type="button"
                   onClick={() => onDismiss(toast.id)}
-                  className="press-feedback inline-flex min-h-7 min-w-7 items-center justify-center rounded-md text-foreground-subtle transition-colors duration-150 hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                  className="press-feedback inline-flex min-h-7 min-w-7 items-center justify-center rounded-md text-foreground-subtle transition-colors duration-150 hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   aria-label="Dismiss notification"
                 >
                   <X className="size-3.5" aria-hidden="true" />

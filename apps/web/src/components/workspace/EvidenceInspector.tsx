@@ -206,9 +206,9 @@ export function EvidenceDetailInspector({
                   aria-pressed={active}
                   className={cn(
                     "press-feedback flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition-all duration-150",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     active
-                      ? "border-[#9fd0da] bg-[#edf8fa] shadow-[inset_3px_0_0_#1f7a8c]"
+                      ? "border-accent-brand-border bg-accent-brand-muted shadow-[inset_3px_0_0_var(--app-accent-brand)]"
                       : "border-border bg-surface-muted/20 hover:border-border-strong hover:bg-surface-muted/40",
                   )}
                 >
@@ -237,9 +237,9 @@ export function EvidenceDetailInspector({
                 aria-pressed={active}
                 className={cn(
                   "press-feedback rounded-lg border px-3 py-3 text-left transition-all duration-150",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active
-                    ? "border-[#9fd0da] bg-[#edf8fa] shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_3px_0_0_#1f7a8c]"
+                    ? "border-accent-brand-border bg-accent-brand-muted shadow-[0_1px_2px_var(--app-shadow-card),inset_3px_0_0_var(--app-accent-brand)]"
                     : "border-border bg-panel hover:border-border-strong hover:bg-surface-muted/20",
                 )}
               >

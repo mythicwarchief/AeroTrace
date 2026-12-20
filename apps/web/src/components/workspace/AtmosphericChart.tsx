@@ -10,6 +10,8 @@ import {
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 
+import { useTheme } from "@/lib/theme-context";
+import { getThemeColor } from "@/lib/theme-tokens";
 import type { TimeSeriesMeta, TimeSeriesPoint } from "@/types/investigation";
 
 echarts.use([
@@ -56,15 +58,9 @@ function deriveCadenceLabel(points: TimeSeriesPoint[]): string {
   return `Sampled every ${minutes} minutes (UTC)`;
 }
 
-function getCss(name: string, fallback: string): string {
-  if (typeof window === "undefined") return fallback;
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
-}
-
 export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<echarts.EChartsType | null>(null);
+  const { theme } = useTheme();
 
   const summary = useMemo(() => {
     const values = data.map((d) => d.pm25).filter((v): v is number => typeof v === "number");
@@ -74,7 +70,7 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
     return {
       count: data.length,
       peak,
-      peakLabel: peak === null ? "Unavailable" : `${peak} ?g/m?`,
+      peakLabel: peak === null ? "Unavailable" : `${peak} µg/m³`,
       missingCount,
       cadence,
     };
@@ -84,16 +80,48 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
     const el = containerRef.current;
     if (!el) return;
 
-    const chart = echarts.init(el, undefined, { renderer: "canvas" });
-    chartRef.current = chart;
+    // All chart colours are resolved from the active theme's CSS custom properties.
+    // Data values remain untouched; only presentation follows light/dark mode.
+    const c = {
+      observation: getThemeColor("--app-observation", "#0f8a7a"),
+      interpretation: getThemeColor("--app-interpretation", "#d97706"),
+      foreground: getThemeColor("--app-foreground", "#142230"),
+      muted: getThemeColor("--app-foreground-muted", "#556676"),
+      subtle: getThemeColor("--app-foreground-subtle", "#708294"),
+      grid: getThemeColor("--app-chart-grid", "#dbe6ee"),
+      axisLine: getThemeColor("--app-chart-axis-line", "#bfd1dd"),
+      pointer: getThemeColor("--app-chart-pointer", "#7a9bb0"),
+      panel: getThemeColor("--app-panel", "#ffffff"),
+      tooltip: getThemeColor("--app-chart-tooltip", "rgba(255,255,255,0.96)"),
+      tooltipBorder: getThemeColor("--app-chart-tooltip-border", "#cfe0ea"),
+      lineShadow: getThemeColor("--app-chart-line-shadow", "rgba(15,138,122,0.18)"),
+      lineShadowStrong: getThemeColor("--app-chart-line-shadow-strong", "rgba(15,138,122,0.25)"),
+      areaTop: getThemeColor("--app-chart-area-top", "rgba(15,138,122,0.28)"),
+      areaMid: getThemeColor("--app-chart-area-mid", "rgba(31,122,140,0.10)"),
+      areaBottom: getThemeColor("--app-chart-area-bottom", "rgba(31,122,140,0.01)"),
+      markArea: getThemeColor("--app-chart-mark-area", "rgba(214,69,69,0.04)"),
+      peakFrom: getThemeColor("--app-chart-peak-from", "#fffaf0"),
+      peakTo: getThemeColor("--app-chart-peak-to", "#fff4dc"),
+      peakBorder: getThemeColor("--app-chart-peak-border", "#f2d28a"),
+      peakLabel: getThemeColor("--app-chart-peak-label", "#8a5a00"),
+      markLabelBg: getThemeColor("--app-chart-mark-bg", "rgba(255,248,232,0.9)"),
+      missing: getThemeColor("--app-aqi-good", "#2e9b5f"),
+      severe: getThemeColor("--app-aqi-severe", "#7a2e6b"),
+      veryPoor: getThemeColor("--app-aqi-very-poor", "#d64545"),
+      poor: getThemeColor("--app-aqi-poor", "#e67e22"),
+      moderate: getThemeColor("--app-aqi-moderate", "#e0b400"),
+    };
 
-    const observation = getCss("--observation", "#0f8a7a");
-    const interpretation = getCss("--interpretation", "#d97706");
-    const foreground = getCss("--foreground", "#18212b");
-    const muted = getCss("--foreground-muted", "#5b6672");
-    const subtle = getCss("--foreground-subtle", "#7a8693");
-    const border = getCss("--color-chart-grid", "#dbe6ee");
-    const panel = "#ffffff";
+    const thresholdColor = (value?: number | null) => {
+      if (value === null || value === undefined) return getThemeColor("--app-missing", "#7b8a98");
+      if (value > 250) return c.severe;
+      if (value > 120) return c.veryPoor;
+      if (value > 90) return c.poor;
+      if (value > 60) return c.moderate;
+      return c.observation;
+    };
+
+    const chart = echarts.init(el, undefined, { renderer: "canvas" });
 
     const option: echarts.EChartsCoreOption = {
       animation: false,
@@ -101,29 +129,29 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
       tooltip: {
         trigger: "axis",
         confine: true,
-        backgroundColor: "rgba(255,255,255,0.96)",
-        borderColor: "#cfe0ea",
+        backgroundColor: c.tooltip,
+        borderColor: c.tooltipBorder,
         borderWidth: 1,
         padding: [10, 12],
-        textStyle: { color: foreground, fontSize: 12, fontFamily: "IBM Plex Sans, sans-serif" },
-        axisPointer: { lineStyle: { color: "#7a9bb0", type: "dashed" }, crossStyle: { color: "#7a9bb0" } },
+        textStyle: { color: c.foreground, fontSize: 12, fontFamily: "IBM Plex Sans, sans-serif" },
+        axisPointer: { lineStyle: { color: c.pointer, type: "dashed" }, crossStyle: { color: c.pointer } },
         formatter: (params: unknown) => {
           const items = Array.isArray(params) ? params : [];
           const first = items[0] as { axisValue?: number; value?: [number, number | null] } | undefined;
           if (!first || typeof first.axisValue !== "number") return "";
           const label = formatUtcLabel(first.axisValue);
           const value = first.value?.[1];
-          const display = value === null || value === undefined ? "Missing (no value)" : `${value} ?g/m?`;
-          const color = value === null || value === undefined ? "#7b8a98" : (value > 250 ? "#7a2e6b" : value > 120 ? "#d64545" : value > 90 ? "#e67e22" : value > 60 ? "#e0b400" : "#0f8a7a");
-          return `<div style="font-family:IBM Plex Mono,monospace;font-size:11px;color:${muted};margin-bottom:6px">${label}</div><div style="font-size:12px;color:${foreground};margin-bottom:4px">PM2.5 observed: <span style="color:${color};font-weight:700">${display}</span></div><div style="font-size:10px;color:${subtle}">Demo fixture value (synthetic)</div>`;
+          const display = value === null || value === undefined ? "Missing (no value)" : `${value} µg/m³`;
+          const color = thresholdColor(value);
+          return `<div style="font-family:IBM Plex Mono,monospace;font-size:11px;color:${c.muted};margin-bottom:6px">${label}</div><div style="font-size:12px;color:${c.foreground};margin-bottom:4px">PM2.5 observed: <span style="color:${color};font-weight:700">${display}</span></div><div style="font-size:10px;color:${c.subtle}">Demo fixture value (synthetic)</div>`;
         },
       },
       xAxis: {
         type: "time",
-        axisLine: { lineStyle: { color: "#bfd1dd" } },
+        axisLine: { lineStyle: { color: c.axisLine } },
         axisTick: { show: false },
         axisLabel: {
-          color: subtle,
+          color: c.subtle,
           fontSize: 11,
           fontFamily: "IBM Plex Mono, monospace",
           hideOverlap: true,
@@ -133,14 +161,14 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
       },
       yAxis: {
         type: "value",
-        name: "?g/m?",
+        name: "µg/m³",
         nameLocation: "middle",
         nameGap: 42,
-        nameTextStyle: { color: subtle, fontSize: 11, fontFamily: "IBM Plex Sans, sans-serif" },
+        nameTextStyle: { color: c.subtle, fontSize: 11, fontFamily: "IBM Plex Sans, sans-serif" },
         axisLine: { show: false },
         axisTick: { show: false },
-        splitLine: { lineStyle: { color: border, type: "dashed" } },
-        axisLabel: { color: subtle, fontSize: 11, fontFamily: "IBM Plex Mono, monospace" },
+        splitLine: { lineStyle: { color: c.grid, type: "dashed" } },
+        axisLabel: { color: c.subtle, fontSize: 11, fontFamily: "IBM Plex Mono, monospace" },
       },
       series: [
         {
@@ -150,26 +178,26 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
           symbolSize: 6,
           sampling: "lttb",
           connectNulls: false,
-          lineStyle: { color: observation, width: 2.5, shadowColor: "rgba(15,138,122,0.18)", shadowBlur: 6 },
-          itemStyle: { color: observation, borderColor: panel, borderWidth: 2 },
-          emphasis: { focus: "series", scale: true, itemStyle: { borderWidth: 2, shadowBlur: 8, shadowColor: "rgba(15,138,122,0.25)" } },
+          lineStyle: { color: c.observation, width: 2.5, shadowColor: c.lineShadow, shadowBlur: 6 },
+          itemStyle: { color: c.observation, borderColor: c.panel, borderWidth: 2 },
+          emphasis: { focus: "series", scale: true, itemStyle: { borderWidth: 2, shadowBlur: 8, shadowColor: c.lineShadowStrong } },
           areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: "rgba(15,138,122,0.28)" },
-              { offset: 0.6, color: "rgba(31,122,140,0.10)" },
-              { offset: 1, color: "rgba(31,122,140,0.01)" },
+              { offset: 0, color: c.areaTop },
+              { offset: 0.6, color: c.areaMid },
+              { offset: 1, color: c.areaBottom },
             ]),
           },
           markLine: {
             silent: true,
             symbol: ["none", "none"],
-            lineStyle: { color: interpretation, type: "solid", width: 1.5, opacity: 0.85 },
+            lineStyle: { color: c.interpretation, type: "solid", width: 1.5, opacity: 0.85 },
             label: {
               show: true,
               formatter: meta.referenceLabel,
-              color: "#8a5a00",
+              color: c.peakLabel,
               fontSize: 10,
-              backgroundColor: "rgba(255,248,232,0.9)",
+              backgroundColor: c.markLabelBg,
               padding: [2, 4],
               borderRadius: 3,
               position: "insideEndTop",
@@ -178,7 +206,7 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
           },
           markArea: {
             silent: true,
-            itemStyle: { color: "rgba(214,69,69,0.04)" },
+            itemStyle: { color: c.markArea },
             data: [[{ yAxis: 120 }, { yAxis: 400 }]],
           },
           data: data.map((point) => [new Date(point.timestamp).getTime(), point.pm25]),
@@ -194,15 +222,15 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
     return () => {
       ro.disconnect();
       chart.dispose();
-      chartRef.current = null;
     };
-  }, [data, meta.referenceLabel, meta.referenceValue]);
+    // `theme` intentionally re-initialises the canvas so ECharts picks up new tokens.
+  }, [data, meta.referenceLabel, meta.referenceValue, theme]);
 
   const content = (
     <>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1f6f82]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-brand">
             Observation time series
           </p>
           <h3 className="mt-1 text-[15px] font-semibold tracking-[-0.01em] text-foreground">
@@ -210,16 +238,16 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
           </h3>
           <p className="mt-1 text-[12px] leading-5 text-foreground-muted">{meta.subtitle}</p>
         </div>
-        <div className="shrink-0 rounded-lg border border-[#f2d28a] bg-[linear-gradient(180deg,#fffaf0,#fff4dc)] px-3 py-2 sm:text-right">
-          <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#8a5a00]">Peak observed</p>
-          <p className="mt-1 font-mono text-[18px] font-semibold tracking-[-0.01em] text-[#a04a12]">{summary.peakLabel}</p>
-          <p className="mt-0.5 text-[11px] text-[#8a6a3a]">{meta.scopeLabel}</p>
+        <div className="shrink-0 rounded-lg border border-[var(--app-chart-peak-border)] bg-[linear-gradient(180deg,var(--app-chart-peak-from),var(--app-chart-peak-to))] px-3 py-2 sm:text-right">
+          <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--app-chart-peak-label)]">Peak observed</p>
+          <p className="mt-1 font-mono text-[18px] font-semibold tracking-[-0.01em] text-[var(--app-chart-peak-value)]">{summary.peakLabel}</p>
+          <p className="mt-0.5 text-[11px] text-[var(--app-chart-peak-note)]">{meta.scopeLabel}</p>
         </div>
       </div>
 
       <div
         ref={containerRef}
-        className="h-[320px] w-full min-w-0 rounded-lg border border-[#d7e5ee] bg-[linear-gradient(180deg,#fcfeff_0%,#f6fafc_100%)] sm:h-[360px]"
+        className="h-[320px] w-full min-w-0 rounded-lg border border-[var(--app-map-border)] bg-[linear-gradient(180deg,var(--app-chart-panel-from)_0%,var(--app-chart-panel-to)_100%)] sm:h-[360px]"
         role="img"
         aria-label={`Line chart showing ${meta.title} for ${meta.scopeLabel}.`}
       />
@@ -229,16 +257,16 @@ export function AtmosphericChart({ data, meta, embedded = false }: AtmosphericCh
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-3 text-[11px] text-foreground-muted">
         <span className="inline-flex items-center gap-2">
-          <span className="inline-block h-0.5 w-4 rounded-full bg-[#0f8a7a]" aria-hidden="true" />
+          <span className="inline-block h-0.5 w-4 rounded-full bg-observation" aria-hidden="true" />
           Observed PM2.5 (demo, synthetic)
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="inline-block h-0.5 w-4 rounded-full bg-[#d97706]" aria-hidden="true" />
+          <span className="inline-block h-0.5 w-4 rounded-full bg-interpretation" aria-hidden="true" />
           {meta.referenceLabel} (context only)
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="inline-block size-2.5 rounded-sm bg-[#d64545]/15 ring-1 ring-[#d64545]/30" aria-hidden="true" />
-          &gt; 120 ?g/m? highlight (visual context)
+          <span className="inline-block size-2.5 rounded-sm bg-aqi-very-poor/15 ring-1 ring-aqi-very-poor/30" aria-hidden="true" />
+          &gt; 120 µg/m³ highlight (visual context)
         </span>
         <span className="text-foreground-subtle">{summary.cadence}</span>
         <span className="text-foreground-subtle">{summary.missingCount} missing point{summary.missingCount === 1 ? "" : "s"}</span>
