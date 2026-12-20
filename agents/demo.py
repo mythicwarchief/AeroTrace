@@ -179,11 +179,14 @@ if __name__ == "__main__":
     parser.add_argument("--investigation-id")
     parser.add_argument("--synthetic", action="store_true", help="Required label when using synthetic inputs.")
     parser.add_argument("--markdown", action="store_true")
+    parser.add_argument("--max-tokens", type=int, choices=range(1, 1025), metavar="1..1024",
+                        default=512, help="Local model output budget (default: 512).")
     args = parser.parse_args()
     try:
         asyncio.run(main(args.case, args.draft, real_options=dict(
             dataset_path=args.dataset, analysis_path=args.analysis, check_only=args.check_only,
             check_reproducibility=args.reproduce, episode_id=args.episode_id,
-            investigation_id=args.investigation_id, synthetic=args.synthetic, markdown=args.markdown)))
+            investigation_id=args.investigation_id, synthetic=args.synthetic, markdown=args.markdown,
+            config=LocalConfig(max_tokens=args.max_tokens))))
     except FileNotFoundError as exc:
         parser.exit(2, f"Local input missing: {exc.filename}. Real-data testing is pending; no inference was run.\n")

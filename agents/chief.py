@@ -104,7 +104,7 @@ def validate_specialist(backend: Backend, result: dict, role: str) -> dict:
 
 
 class ChiefPolicy:
-    version = "chief-v3"
+    version = "chief-v4"
     finding_model = ChiefNarrative
     rejection = None
     selection = """You are Chief Forensics. Existing evidence is reused, not new observations.
@@ -118,7 +118,8 @@ Do not invent fires, overlap, trajectories or concentration trends. A failed spe
 Missing trajectories leave transport unresolved; never say they make transport unsupported.
 Assess each hypothesis separately; uncertainty permits inconclusive. Do not claim verification.
 Each justification and narrative field: ONE short qualitative sentence. Name material disagreement
-or missing specialist in disagreements. Explain complementary mechanisms in agreements or conclusion."""
+or missing specialist in disagreements. Explain complementary mechanisms in agreements or conclusion.
+Use at most three relevant supporting IDs per hypothesis, not the full retrieved list."""
 
     def __init__(self, backend: Backend, results: dict, question: str | None = None):
         self.backend = backend
@@ -216,6 +217,11 @@ or missing specialist in disagreements. Explain complementary mechanisms in agre
         # Offer scoped follow-up evidence/provenance/channel access in the registry;
         # the selection surface stays small because validated rows already exist.
         props = schema["properties"]
+        for field in ("uncertainty", "conclusion"):
+            props[field] = {"type": "string", "minLength": 8, "maxLength": 200}
+        for field in ("agreements", "disagreements"):
+            props[field] = {"type": "array", "maxItems": 2,
+                            "items": {"type": "string", "minLength": 8, "maxLength": 200}}
         summaries = {}
         for key, role, hypothesis in (
             ("atmospheric", ROLES[0], "Restricted dispersion contributed to pollution."),
@@ -225,10 +231,12 @@ or missing specialist in disagreements. Explain complementary mechanisms in agre
             shape = deepcopy(HypothesisDraft.model_json_schema())
             p = shape["properties"]
             p["hypothesis"] = {"const": hypothesis}
+            p["justification"] = {"type": "string", "minLength": 8, "maxLength": 200}
             p["contradictory_evidence_ids"] = {"const": sorted(self.opposing.get(role, set()))}
             eligible = sorted(self.refs - self.opposing.get(role, set()))
             p["supporting_evidence_ids"] = (
-                {"type": "array", "items": {"type": "string", "enum": eligible}, "uniqueItems": True}
+                {"type": "array", "items": {"type": "string", "enum": eligible},
+                 "uniqueItems": True, "maxItems": 3}
                 if eligible and source else {"const": []})
             if source is None:
                 p["outcome"] = {"const": "inconclusive"}

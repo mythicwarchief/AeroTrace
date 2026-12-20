@@ -2,10 +2,11 @@
 
 ## Actual Task 02 integration update
 
-Backend source is now available at `c8f5eb7`; the “absent backend” statements in
-the historical section below describe the earlier checkout. The actual local
-dataset and analysis JSON artifacts remain absent, so real-data display remains
-unverified. The `internal-report-v1` top-level shape is unchanged.
+Backend integration targets `c8f5eb7`; the “absent backend” statements in
+the historical section below describe the earlier checkout. The actual Delhi-NCR
+files have now passed validation, reproducibility and live three-agent execution.
+The `internal-report-v1` top-level shape is unchanged. Browser/API integration
+has not been tested by this local agent run.
 
 For native-model runs, `report.integrity.backend_analysis` additionally contains
 `dataset_id`, `analysis_id`, `source_references`, `sources_requested`, `source_status`,
@@ -23,9 +24,41 @@ historical `outcome.result` wrapper:
 ```python
 # Backend-side only; never import Python agent code into the frontend.
 from agents.analysis_adapter import investigate_analysis
-result = await investigate_analysis(dataset, analysis)
+from agents.provider import LocalConfig
+result = await investigate_analysis(
+    dataset, analysis, config=LocalConfig(max_tokens=1024), synthetic=False)
 report_json = result.report.model_dump(mode="json")
 ```
+
+This is an optional **live backend call**, not an export command. Do not rerun it
+to view the successful saved report.
+
+### Actual real-data display artifact (2026-12-20)
+
+Attempt `82d68cf7-9767-4f7e-8b9c-0bd0868da33d` completed all three agents
+in 129.118 seconds without output-limit failures; 272 regression tests passed.
+Its saved `result.report` was exported without inference to:
+
+- `agents/evaluation/real-data-reports/delhi-ncr-82d68cf7-report.json`
+- `agents/evaluation/real-data-reports/delhi-ncr-82d68cf7-report.md`
+
+These are local Git-ignored real-data artifacts (`synthetic: false`), **not**
+the committed synthetic examples below. Share via the approved artifact channel.
+
+Display execution as `completed`, report mode as `qualified`, and verification
+as `passed_with_rejections`: **21 verified backend facts, four rejected generated
+claims, one interpretation requiring review**. Rejected/review-required prose is
+excluded from both exported views; its IDs and safe issue codes remain visible.
+Consume only `result.report`, never `draft`, full `verification.claims`, or
+`backend_audit`. The raw model audit contains unsupported attribution and some
+incomplete sentences; those are not frontend findings.
+
+Keep the internal-only/scientific-review notice. Agent hypotheses remain
+inconclusive in the report; confidence/evidence strength are null. Unrequested
+FIRMS, unassessed overlap and absent trajectories remain unknown/unavailable,
+not zero or proof against transport. Canonical publication remains blocked by
+existing metadata/rubric/review gates; successful execution is not scientific
+attribution or approval to publish.
 
 The browser consumes this report through Vaishnav's API; no agent HTTP route or
 browser integration is claimed here. Backend setup, pinned dependencies,
@@ -85,7 +118,7 @@ Top-level fields, all emitted by `InvestigationReportDraft`:
 | `schema_version` | Always `internal-report-v1`; not the public API contract. |
 | `publication_status` | Always `internal_only`; do not label as published. |
 | `investigation_id`, `episode_id` | Backend IDs. `episode_id` may be `null`; show “not linked”, never invent an episode. |
-| `synthetic` | `true` for all current examples/demos. Show a clear synthetic banner; never present synthetic evidence as observations. |
+| `synthetic` | `false` for the saved real Delhi-NCR export; `true` for committed synthetic examples/demos. Show the appropriate provenance label. |
 | `mode` | `verified_facts`, `qualified`, or `deterministic_fallback` (see display rules). |
 | `execution_status`, `execution_error` | Workflow state; `execution_error` is a machine code or `null`. Distinct from scientific outcome. |
 | `scope` | Region, UTC `[start, end)` time window and interval from the supplied snapshot. |

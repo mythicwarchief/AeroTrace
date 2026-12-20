@@ -23,7 +23,7 @@ OBJECTIVE = ("Evaluate whether the backend-supplied atmospheric conditions suppo
 
 
 class AtmosphericPolicy:
-    version = "atmospheric-v3"
+    version = "atmospheric-v4"
     selection = """You investigate atmospheric dispersion. Call one relevant evidence tool
 with {} now. No prose. Never calculate measurements or attribute emissions."""
     synthesis = """You are the atmospheric dynamics specialist. Write a short public JSON finding
@@ -36,6 +36,7 @@ A concentration alone is not a trend. Stagnation neither creates emissions nor p
 No source attribution. Never calculate or invent numbers.
 When essential evidence is missing say why and use inconclusive. No placeholders.
 Each field: one short sentence, under twenty words. Cite IDs ONLY in arrays.
+Select at most one supporting ID per analytical category; do not copy the full ID list.
 Reasoning: connect the supplied trend to wind or mixing. Uncertainty: name a real limitation
 or alternative. Use only listed gaps in missing_evidence. No dates, percentages or numbers
 unless explicitly asked for a measurement; then copy exact value and unit."""
@@ -121,11 +122,11 @@ unless explicitly asked for a measurement; then copy exact value and unit."""
         if eligible:
             properties["supporting_evidence_ids"] = {
                 "type": "array", "items": {"type": "string", "enum": eligible},
-                "maxItems": len(eligible)}
+                "maxItems": min(len(eligible), len(self.core)), "uniqueItems": True}
         else:
             properties["supporting_evidence_ids"] = {"const": []}
         for key in ("hypothesis", "reasoning", "uncertainty", "conclusion"):
-            properties[key] = {"type": "string", "minLength": 8}
+            properties[key] = {"type": "string", "minLength": 8, "maxLength": 200}
         if self.gaps:
             properties["outcome"] = {"const": "inconclusive"}
             properties["missing_evidence"] = {"type": "array", "minItems": 1, "maxItems": len(self.gaps),

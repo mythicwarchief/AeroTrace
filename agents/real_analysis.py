@@ -13,6 +13,7 @@ from ml.data_processing.evidence import AnalysisResult
 from .analysis_adapter import adapt_analysis_result
 from .pipeline import run_complete_investigation
 from .publication import build_canonical_report
+from .provider import LocalConfig
 from .reporting import render_markdown
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +85,8 @@ def validate_output(backend, result):
 
 async def run_files(dataset_path=DATASET, analysis_path=ANALYSIS, *, check_only=False,
                     check_reproducibility=False, episode_id=None, investigation_id=None,
-                    synthetic=False, markdown=False):
+                    synthetic=False, markdown=False, config: LocalConfig | None = None):
+    config = config or LocalConfig()
     dataset, analysis = await asyncio.to_thread(load_inputs, dataset_path, analysis_path)
     backend = await asyncio.to_thread(adapt_analysis_result, dataset, analysis,
                                      episode_id=episode_id, investigation_id=investigation_id)
@@ -100,9 +102,9 @@ async def run_files(dataset_path=DATASET, analysis_path=ANALYSIS, *, check_only=
         with ATTEMPTS.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(dict(attempt_id=attempt, synthetic=synthetic,
                 timestamp=datetime.now(timezone.utc).isoformat(), **event)) + "\n")
-    record(event="started", inputs=summary)
+    record(event="started", inputs=summary, config=config.model_dump())
     try:
-        result = await run_complete_investigation(backend, synthetic=synthetic)
+        result = await run_complete_investigation(backend, synthetic=synthetic, config=config)
         await asyncio.to_thread(validate_output, backend, result)
         publication = build_canonical_report(result.report)
         record(event="returned", execution_status=result.draft.execution_status,

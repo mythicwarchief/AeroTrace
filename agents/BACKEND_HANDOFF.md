@@ -1,8 +1,8 @@
 # Backend handoff — actual Task 02 models
 
-Current checkout: backend commit `c8f5eb7`. Source integration is implemented
-against the actual extra-forbid Pydantic models. **Real-file validation and
-real-data Ollama execution are pending:** neither supplied JSON file is present.
+Source integration was implemented against backend commit `c8f5eb7` and its
+actual extra-forbid Pydantic models. **Real-file validation, reproducibility and
+live three-agent execution have now passed** on the supplied Delhi-NCR files.
 The older provisional handoff is retained below for historical context.
 
 ## Preferred integration (no provisional JSON construction)
@@ -12,15 +12,53 @@ from ml.data_processing.environmental import InvestigationDataset
 from ml.data_processing.evidence import AnalysisResult
 from agents.analysis_adapter import adapt_analysis_result, investigate_analysis
 from agents.pipeline import run_complete_investigation, CompleteInvestigation
+from agents.provider import LocalConfig
 
 dataset = InvestigationDataset.model_validate_json(dataset_path.read_text(encoding="utf-8"))
 analysis = AnalysisResult.model_validate_json(analysis_path.read_text(encoding="utf-8"))
 
 backend = adapt_analysis_result(dataset, analysis)
-result = await run_complete_investigation(backend)
+result = await run_complete_investigation(backend, config=LocalConfig(max_tokens=1024))
 # Alternatively (instead of the preceding two lines), adapt off-loop and run once:
-result = await investigate_analysis(dataset, analysis)
+result = await investigate_analysis(
+    dataset, analysis, config=LocalConfig(max_tokens=1024), synthetic=False)
 ```
+
+Use **one** of these alternatives, not both: each invokes live inference.
+`investigate_analysis` forwards this validated configuration to the same pipeline
+used by the successful real-file run. The provider default remains 512; explicitly
+choose 1024 for this investigation. No environment-variable override is required.
+
+## Validated real-data handoff (2026-12-20)
+
+Successful saved attempt: `82d68cf7-9767-4f7e-8b9c-0bd0868da33d`.
+Dataset: `dataset_20261218T172523Z_aefddb1a`; analysis:
+`analysis_20261218T172526Z_f6dc90db`. All three agents completed in 129.118
+seconds, with no output-limit failures. Regression suite: 272 tests passed.
+Native validation and deterministic backend reproducibility passed.
+
+- `result.draft.execution_status == "completed"`; execution error is null.
+- `result.report.mode == "qualified"` (not deterministic fallback).
+- Verification is `passed_with_rejections`: 21 exact backend facts verified,
+  four generated claims rejected, one interpretation requires scientific review.
+- Only the 21 accepted facts appear in `report.claims`. Rejected/review-required
+  narrative text is withheld; IDs, counts and safe issue codes remain for status.
+- This is execution success, not verified source attribution. Generated audit
+  text includes an unsupported transport assessment and incomplete sentences;
+  do not display it or silently replace missing evidence with zero.
+- Report remains `internal-report-v1`, `publication_status: internal_only`.
+  Canonical publication is blocked by existing episode/canonical metadata,
+  approved-rubric and scientific-review gates. No episode ID was invented.
+
+The **existing saved report only**, not a fresh investigation or full audit, is
+exported locally as:
+
+- `agents/evaluation/real-data-reports/delhi-ncr-82d68cf7-report.json`
+- `agents/evaluation/real-data-reports/delhi-ncr-82d68cf7-report.md`
+
+These generated real-data artifacts and the attempt log are Git-ignored. Share
+only through the approved artifact channel. Markdown uses the existing sanitized
+`render_markdown` renderer. See [output-limit record](evaluation/REAL_DATA_OUTPUT_LIMIT.md).
 
 Exact interfaces:
 
@@ -151,7 +189,7 @@ explicitly run his synchronous function via:
 import asyncio
 from ml.feature_engineering.analysis import run_deterministic_analysis
 analysis = await asyncio.to_thread(run_deterministic_analysis, dataset)
-result = await investigate_analysis(dataset, analysis)
+result = await investigate_analysis(dataset, analysis, config=LocalConfig(max_tokens=1024))
 ```
 
 Only compact scalar analytical reads go to the LLM, not thousands of observations
@@ -160,7 +198,7 @@ The verifier checks every generated interpretation; it does **not** certify
 scientific entailment. Only exact eligible backend facts are verified.
 Canonical publication remains blocked without reviewed public fields/rubric.
 
-## Reproduce when local artifacts arrive
+## Optional future execution (not needed to read the saved report)
 
 ```sh
 # Offline file/model/join checks and one backend reproducibility run; no Ollama:
@@ -170,7 +208,7 @@ agents/.venv/bin/python -m agents.demo real-analysis --dataset PATH --analysis P
 # Opt-in real-file unittest (not part of normal discovery; missing files fail clearly):
 agents/.venv/bin/python -m unittest agents.tests.real_analysis_check -v
 # One actual local investigation, then JSON output (or add --markdown):
-agents/.venv/bin/python -m agents.demo real-analysis
+agents/.venv/bin/python -m agents.demo real-analysis --max-tokens 1024
 ```
 
 Defaults are the two requested `dataset_20261218T172523Z_aefddb1a.json` and
@@ -181,10 +219,12 @@ entire result; an incomplete configuration or mismatch fails, not silently passe
 Missing inputs exit before inference with no synthetic fallback.
 Use `--synthetic` **only** for synthetic inputs; actual files default to real.
 Every live attempt appends started/returned/exception events with a shared attempt ID
-to `agents/evaluation/real-analysis-attempts.jsonl`. No new live attempts have been
-made because the real files are missing.
+to `agents/evaluation/real-analysis-attempts.jsonl`, with provider configuration
+in start events. The successful run above is already saved; exporting or reading
+it requires no inference.
 
-See `agents/ACTUAL_BACKEND_INTEGRATION.md` for current results and pending counts.
+The actual live result above supersedes the earlier pending-real-files statements
+in `agents/ACTUAL_BACKEND_INTEGRATION.md`.
 
 ---
 
