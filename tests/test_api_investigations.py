@@ -420,6 +420,85 @@ class InvestigationApiTests(unittest.TestCase):
             self.assertEqual(error["details"]["error"]["code"], "INVESTIGATION_FAILED")
             self.assertNotIn("VERY_SECRET_INTERNAL_DETAIL", conflict.text)
 
+    def test_non_completed_report_never_completes_job_or_saves_report(self) -> None:
+        analysis_body = self._persist_analysis()
+        analysis_id = str(analysis_body["analysis_id"])
+        episode_id = str(analysis_body["episodes"][0]["episode_id"])  # type: ignore[index]
+        for execution_status, verification_status in (
+            ("incomplete", "passed"),
+            ("failed", "passed"),
+            ("blocked", "passed"),
+            ("cancelled", "passed"),
+            ("completed", "failed"),
+        ):
+            with self.subTest(
+                execution_status=execution_status,
+                verification_status=verification_status,
+            ):
+
+                async def not_completed_agent(
+                    dataset, analysis, **kwargs
+                ):  # type: ignore[no-untyped-def]
+                    payload = approved_report_payload(
+                        investigation_id=kwargs["investigation_id"],
+                        episode_id=kwargs["episode_id"],
+                        analysis_id=analysis.analysis_id,
+                        dataset_id=dataset.dataset_id,
+                    )
+                    payload["execution_status"] = execution_status
+                    payload["verification"]["status"] = verification_status  # type: ignore[index]
+                    return SimpleNamespace(
+                        report=_FakeReport(payload),
+                        draft={"raw_draft": "DO_NOT_EXPOSE_RAW_DRAFT"},
+                        verification={
+                            "raw_verification": "DO_NOT_EXPOSE_UNVERIFIED_CLAIMS"
+                        },
+                        backend_audit={"raw_audit": "DO_NOT_EXPOSE_BACKEND_AUDIT"},
+                    )
+
+                with mock.patch(
+                    "agents.analysis_adapter.investigate_analysis",
+                    new=not_completed_agent,
+                ):
+                    response = self.client.post(
+                        "/api/v1/investigations",
+                        json={"analysis_id": analysis_id, "episode_id": episode_id},
+                        headers={"X-Request-ID": "req_not_completed"},
+                    )
+                self.assertEqual(response.status_code, 202, response.text)
+                investigation_id = response.json()["investigation_id"]
+                status_response = self.client.get(
+                    f"/api/v1/investigations/{investigation_id}"
+                )
+                self.assertEqual(status_response.status_code, 200)
+                status_body = status_response.json()
+                self.assertEqual(status_body["status"], "failed")
+                self.assertEqual(
+                    status_body["error"]["code"], "INVESTIGATION_FAILED"
+                )
+                self.assertEqual(
+                    status_body["error"]["details"],
+                    {"reason": "investigation_not_completed"},
+                )
+                self.assertFalse(
+                    self.paths.investigation_report_file(investigation_id).exists()
+                )
+                for suffix in ("results", "report"):
+                    conflict = self.client.get(
+                        f"/api/v1/investigations/{investigation_id}/{suffix}"
+                    )
+                    self.assertEqual(conflict.status_code, 409)
+                    error = conflict.json()["error"]
+                    self.assertEqual(error["code"], "INVESTIGATION_FAILED")
+                    self.assertEqual(error["details"]["status"], "failed")
+                    for text in (status_response.text, conflict.text):
+                        for marker in (
+                            "DO_NOT_EXPOSE",
+                            "Synthetic approved report",
+                            "Synthetic limitation",
+                        ):
+                            self.assertNotIn(marker, text)
+
     def test_validation_unknown_ids_and_invalid_episode_analysis_pairing(self) -> None:
         missing = self.client.post("/api/v1/investigations", json={})
         self.assertEqual(missing.status_code, 422)

@@ -15,6 +15,7 @@ from agents.tests.synthetic_transport import transport_fixture
 from agents.tests.test_phase3 import Script
 from agents.tools.registry import Registry
 from agents.transport import ALLOWED, ROLE, TransportPolicy, investigate_transport, CORE
+from agents.workflow import SpecialistFinding
 
 PATH = "EVD-PATH-SYNTHETIC"
 CALL = [("get_fire_analysis", {})]
@@ -160,6 +161,44 @@ class TransportTests(TestCase):
         ignored = dict(json.loads(opposed), conclusion="Regional transport remains plausible.")
         self.assertEqual(simulate(json.dumps(ignored), case="contradictory", max_repairs=0)["error"],
                          "validation_failed")
+
+    def test_compact_synthesis_budget_and_instructions(self):
+        instructions = " ".join(TransportPolicy.synthesis.lower().split())
+        for phrase in (
+            "under fifteen words",
+            "do not repeat reasoning in the conclusion",
+            "cite only the most relevant retrieved ids in arrays",
+            "no digits, dates, percentages, thresholds, estimates or ids in prose",
+            "firms thermal anomalies do not identify fires, agriculture, emissions or smoke arrival",
+            "era5 wind is reanalysis, not a trajectory or source bearing",
+            "shared inputs are dependent",
+            "missing data cannot rule out transport",
+            "never calculate",
+        ):
+            self.assertIn(phrase, instructions)
+        registry = Registry(adapt_task02(transport_fixture()), allowed=ALLOWED)
+        run = ToolRun(registry, LocalConfig(), transport=True)
+        policy = TransportPolicy("Evaluate regional transport.", "hyp_test")
+        policy.collect(run)
+        ledger = json.dumps(run.results)
+        schema = SpecialistFinding.model_json_schema()
+        context = policy.prepare(run, schema)
+        self.assertEqual(json.dumps(run.results), ledger)
+        self.assertEqual(set(context["evidence"]), {
+            "PM2.5 trend", "FIRMS", "temporal overlap", "trajectory", "wind",
+        })
+        self.assertEqual(context["evidence"]["PM2.5 trend"]["facts"], {"trend": "increasing"})
+        self.assertNotIn("temperature", context["evidence"]["wind"]["facts"])
+        self.assertNotIn("boundary_layer_height", context["evidence"]["wind"]["facts"])
+        self.assertIn("trajectory", context["gaps"])
+        self.assertEqual(schema["properties"]["reasoning"]["maxLength"], 200)
+        self.assertLessEqual(schema["properties"]["supporting_evidence_ids"]["maxItems"], len(CORE))
+        prompt = json.dumps(dict(
+            question="Evaluate regional transport.", investigation_id="INV-DEMO-001",
+            agent_id=ROLE, **context,
+        ))
+        self.assertLess(len(prompt), 4000)
+        self.assertLess(len(json.dumps(context)), 3500)
 
     def test_partial_coverage(self):
         result = simulate(draft(), case="partial")

@@ -63,6 +63,21 @@ class ConciseGenerationTests(TestCase):
                     self.assertEqual(props[field]["maxLength"], 200)
                 self.assertEqual(json.dumps(run.results), ledger)
                 self.assertNotIn("meteorological_observation_ids", json.dumps(context))
+                question = (OBJECTIVE if isinstance(policy, AtmosphericPolicy)
+                            else TRANSPORT_OBJECTIVE)
+                role = ("atmospheric_dynamics" if isinstance(policy, AtmosphericPolicy)
+                        else "regional_transport_source_evidence")
+                prompt = json.dumps(dict(question=question, investigation_id=backend.investigation_id,
+                                         agent_id=role, **context), ensure_ascii=False)
+                self.assertLess(len(prompt.encode()), 5500)
+                if isinstance(policy, AtmosphericPolicy):
+                    self.assertEqual(context["diagnostic_flags"], {
+                        "low_wind_condition": "unavailable",
+                        "low_boundary_layer_condition": "unavailable",
+                    })
+                else:
+                    self.assertLess(len(prompt.encode()), 4000)
+                    self.assertLess(len(json.dumps(context, ensure_ascii=False)), 3500)
         self.assertEqual(backend.audit(), before)
 
 

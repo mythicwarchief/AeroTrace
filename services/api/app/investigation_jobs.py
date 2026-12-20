@@ -37,6 +37,10 @@ logger = logging.getLogger("aerotrace.api.investigations")
 investigate_analysis: Callable[..., Awaitable[Any]] | None = None
 
 
+class _InvestigationNotCompleted(Exception):
+    """Internal signal that an agent result is not a completed investigation."""
+
+
 def _resolve_investigate_analysis() -> Callable[..., Awaitable[Any]]:
     if investigate_analysis is not None:
         return investigate_analysis
@@ -202,11 +206,21 @@ async def run_investigation_job(
         report_payload = result.report.model_dump(mode="json")
         if not isinstance(report_payload, dict):
             raise TypeError("report serialization did not produce a JSON object")
+        if report_payload.get("execution_status") != "completed":
+            raise _InvestigationNotCompleted()
+        verification = report_payload.get("verification")
+        if isinstance(verification, dict) and verification.get("status") == "failed":
+            raise _InvestigationNotCompleted()
         await asyncio.to_thread(
             repository.save_report, job.investigation_id, report_payload
         )
     except Exception as exc:  # noqa: BLE001 - persist a safe failure state
         completed = utc_now()
+        reason = (
+            "investigation_not_completed"
+            if isinstance(exc, _InvestigationNotCompleted)
+            else type(exc).__name__
+        )
         failed_job = job.model_copy(
             update={
                 "status": "failed",
@@ -215,7 +229,7 @@ async def run_investigation_job(
                 "error": InvestigationJobError(
                     code="INVESTIGATION_FAILED",
                     message="The investigation failed to complete.",
-                    details={"reason": type(exc).__name__},
+                    details={"reason": reason},
                     request_id=request_id,
                 ),
             }

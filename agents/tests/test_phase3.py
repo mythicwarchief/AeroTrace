@@ -8,8 +8,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from strands.models.ollama import OllamaModel
+from strands.types.exceptions import EventLoopException, MaxTokensReachedException
 
-from agents.integration import investigate
+from agents.integration import Feedback, _error, check_numeric_literals, investigate
 from agents.provider import LocalConfig, build_model
 from agents.strands_tools import ToolRun, strands_tools
 from agents.task02_adapter import ReferenceError, adapt_task02
@@ -319,6 +320,64 @@ assert 'agents.tools.statistics' not in sys.modules
         self.assertEqual(simulate(CALL + [(POLLUTION, {})], allowed={WIND, POLLUTION},
                                   max_tools=1)["error"], "tool_limit")
         self.assertEqual(simulate(CALL, max_turns=1)["error"], "turn_limit")
+
+    def test_numeric_literal_feedback_and_valid_supplied_facts(self):
+        facts = [
+            {"field": "mean_wind_speed", "value": 2.2136663809157433, "unit": "m/s"},
+            {"field": "stagnation_low_wind_fraction", "value": 0.2924603174603175, "unit": "fraction"},
+            {"field": "pm25_regional_linear_trend", "value": 1.3234011500114293, "unit": "ug/m3/h"},
+            {"field": "detection_count", "value": 12},
+        ]
+        valid = ("mean_wind_speed is 2.2136663809157433 m/s and "
+                 "stagnation_low_wind_fraction is 0.2924603174603175 fraction; "
+                 "PM2.5 trend is 1.3234011500114293 ug/m3/h with 12 fire detections.")
+        check_numeric_literals(valid, set(), facts)
+        for prose, expected in [
+            ("Rounded wind is 2.21 m/s.", "Remove unsupported numbers"),
+            ("Episode began on 2026-12-08.", "Remove unsupported numbers"),
+            ("Fires caused 30% of pollution.", "Remove unsupported numbers"),
+            ("Wind exceeded the 10 m/s threshold.", "Remove unsupported numbers"),
+            ("Wind speed was [m/s].", "Unit without a supplied exact value"),
+        ]:
+            with self.subTest(prose=prose):
+                with self.assertRaises(Feedback) as caught:
+                    check_numeric_literals(prose, set(), facts)
+                message = str(caught.exception)
+                self.assertIn(expected, message)
+                self.assertNotIn(prose, message)
+
+    def test_numeric_validation_feedback_is_constant_and_actionable(self):
+        marker = "Unsupported secret estimate 88.1 m/s"
+        result = simulate(CALL, json.dumps(dict(FINDING, conclusion=marker)), max_repairs=0)
+        self.assertEqual(result["error"], "validation_failed")
+        feedback = result["metadata"]["validation_errors"][-1]
+        self.assertIn("Remove unsupported numbers", feedback)
+        self.assertNotIn("88.1", feedback)
+        self.assertNotIn("secret", feedback.lower())
+
+    def test_output_limit_and_timeout_classification(self):
+        self.assertEqual(_error(MaxTokensReachedException("private")), "output_limit")
+        self.assertEqual(_error(EventLoopException(MaxTokensReachedException("private"))), "output_limit")
+        self.assertEqual(_error(TimeoutError("private")), "timeout")
+        self.assertEqual(_error(EventLoopException(TimeoutError("private"))), "timeout")
+
+        class Truncated(Script):
+            async def stream(self, *args, **kwargs):
+                yield {"messageStart": {"role": "assistant"}}
+                yield {"contentBlockStart": {"start": {}}}
+                yield {"contentBlockDelta": {"delta": {"text": "{\"hypothesis\": \"partial"}}}
+                yield {"contentBlockStop": {}}
+                yield {"messageStop": {"stopReason": "max_tokens"}}
+
+        def factory(config, schema):
+            return Truncated(host=config.host, model_id=config.model_id)
+
+        result = asyncio.run(investigate(adapt_task02(fixture()), "Synthetic question",
+                                         allowed={WIND}, factory=factory))
+        self.assertEqual(result["error"], "output_limit")
+        self.assertIsNone(result["finding"])
+        self.assertFalse(result["metadata"]["validated"])
+        self.assertNotIn("partial", json.dumps(result["metadata"]))
 
     def test_fail_closed(self):
         self.assertEqual(simulate(None, timeout_seconds=0.02)["error"], "timeout")

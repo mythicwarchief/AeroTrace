@@ -1,6 +1,7 @@
 """Publication allowlist, deterministic fallback and single-run pipeline."""
 
 import asyncio
+import json
 from datetime import UTC, datetime
 from unittest import TestCase
 from unittest.mock import patch
@@ -11,8 +12,9 @@ from agents.pipeline import CompleteInvestigation, run_complete_investigation
 from agents.reporting import InvestigationReportDraft, generate_report, render_markdown
 from agents.task02_adapter import adapt_task02
 from agents.tests.synthetic_transport import transport_fixture
-from agents.tests.test_chief import factory_for
+from agents.tests.test_chief import chief_draft, factory_for
 from agents.tests.test_orchestrator import streams
+from agents.tests.test_transport import draft
 from agents.verifier import verify_investigation
 
 NOW = datetime(2026, 12, 18, tzinfo=UTC)
@@ -89,6 +91,21 @@ class ReportingTests(TestCase):
         self.assertEqual(first.hypotheses, {})
         self.assertIn("connection_failed", render_markdown(first))
         self.assertTrue(first.claims)
+
+    def test_failed_specialist_report_is_not_completed(self):
+        from strands.types.exceptions import MaxTokensReachedException
+        c = json.loads(chief_draft(disagreements=["Atmospheric specialist failed; interpretation is incomplete."]))
+        c["atmospheric"].update(supporting_evidence_ids=[], outcome="inconclusive")
+        seq = [MaxTokensReachedException("private"), [("get_fire_analysis", {})], draft(),
+               [("get_data_quality", {})], json.dumps(c)]
+        self.draft = asyncio.run(run_investigation(self.backend, factory=factory_for(seq)))
+        report = self.report()
+        self.assertEqual(report.execution_status, "incomplete")
+        self.assertEqual(report.mode, "deterministic_fallback")
+        self.assertEqual(report.findings[0].status, "failed")
+        self.assertEqual(report.findings[0].error, "output_limit")
+        self.assertIn("output_limit", render_markdown(report))
+        self.assertNotIn("private", report.model_dump_json())
 
     def test_partial_chief_failure_preserves_specialist_stage(self):
         self.draft = asyncio.run(run_investigation(

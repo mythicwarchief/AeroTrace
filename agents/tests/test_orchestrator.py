@@ -60,6 +60,26 @@ class OrchestratorTests(IsolatedAsyncioTestCase):
         self.assertIsNone(result.chief["error"])
         self.assertIn(ROLES[0] + ": specialist unavailable", result.chief["finding"]["missing_evidence"])
 
+    async def test_failed_specialist_cannot_complete_investigation(self):
+        from strands.types.exceptions import MaxTokensReachedException
+        c = json.loads(chief_draft(disagreements=["Atmospheric specialist failed; interpretation is incomplete."]))
+        c["atmospheric"].update(supporting_evidence_ids=[], outcome="inconclusive")
+        seq = [MaxTokensReachedException("private"), [("get_fire_analysis", {})], draft(),
+               [("get_data_quality", {})], json.dumps(c)]
+        result = await run_investigation(self.backend, factory=factory_for(seq))
+        self.assertEqual(result.specialists[ROLES[0]]["error"], "output_limit")
+        self.assertEqual(result.execution_status, "incomplete")
+        self.assertNotEqual(result.execution_status, "completed")
+        self.assertIsNotNone(result.specialists[ROLES[1]]["finding"])
+        self.assertIsNone(result.chief["error"])
+        self.assertNotIn("private", result.model_dump_json())
+        failed = await run_investigation(self.backend, factory=factory_for(
+            [MaxTokensReachedException("private"), TimeoutError("private")]))
+        self.assertEqual([r["error"] for r in failed.specialists.values()],
+                         ["output_limit", "timeout"])
+        self.assertEqual(failed.execution_status, "failed")
+        self.assertNotIn("private", failed.model_dump_json())
+
     async def test_both_provider_failures(self):
         result = await run_investigation(self.backend, factory=factory_for([ConnectionError(), ConnectionError()]))
         self.assertEqual(result.execution_status, "failed")

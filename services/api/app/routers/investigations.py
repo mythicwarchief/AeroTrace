@@ -133,6 +133,11 @@ def _completed_report(paths: DataPaths, investigation_id: str) -> dict[str, Any]
             "The persisted investigation report is not available.",
             details={"investigation_id": job.investigation_id},
         )
+    if report.get("execution_status") != "completed":
+        raise InvestigationFailed(
+            "The investigation did not complete successfully.",
+            details={"investigation_id": job.investigation_id, "status": job.status},
+        )
     return report
 
 

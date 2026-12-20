@@ -5,13 +5,16 @@ import hashlib
 import json
 from unittest import TestCase
 
-from agents.atmospheric import ALLOWED, MET, PM, STAG, investigate_atmosphere
+from agents.atmospheric import ALLOWED, MET, PM, STAG, AtmosphericPolicy, investigate_atmosphere
+from agents.integration import Feedback
 from agents.provider import LocalConfig
-from agents.task02_adapter import InvestigationAnalysis, ReferenceError, adapt_task02
+from agents.strands_tools import ToolRun
+from agents.task02_adapter import InvestigationAnalysis, ReferenceError, Task02Finding, adapt_task02
 from agents.tests.synthetic_atmospheric import ORIGINAL, atmospheric_fixture
 from agents.tests.synthetic_task02 import PM as P, MET as M, STAG as S, FIRE as F
 from agents.tests.test_phase3 import Script
 from agents.tools.registry import Registry
+from agents.workflow import SpecialistFinding
 
 
 def draft(**changes):
@@ -238,6 +241,94 @@ class SpecialistTests(TestCase):
             result = run(question=question)
             self.assertFalse(result["metadata"]["model_calls"])
             self.assertIsNone(result["finding"])
+
+    def test_diagnostic_boolean_rules(self):
+        policy = AtmosphericPolicy("Evaluate atmospheric conditions.", "hyp_atmospheric_dynamics")
+        finding = Task02Finding(
+            investigation_id="INV-DEMO-001", agent_id="atmospheric_dynamics",
+            hypothesis="Restricted dispersion contributed to accumulation.",
+            supporting_evidence_ids=[P, M, S], contradictory_evidence_ids=[],
+            reasoning="Low winds and a shallow boundary layer limit dispersion.",
+            uncertainty="ERA5 reanalysis is shared and other emissions remain possible.",
+            missing_evidence=[], conclusion="Restricted dispersion is plausible.",
+            outcome="partially_supported",
+        )
+        policy.gaps = []
+        policy.opposing = set()
+        policy.ids = {PM: [P], MET: [M], STAG: [S]}
+        policy.shared = {}
+        for reasoning, flag in [
+            ("Low winds limit dispersion.", "low_wind_condition"),
+            ("Low-wind conditions limit dispersion.", "low_wind_condition"),
+            ("A shallow boundary layer limits mixing.", "low_boundary_layer_condition"),
+        ]:
+            candidate = finding.model_copy(update={"reasoning": reasoning})
+            with self.subTest(reasoning=reasoning):
+                policy.facts = {
+                    "trend": "increasing",
+                    "stagnation_low_wind_fraction": 0.2924603174603175,
+                    "stagnation_shallow_boundary_layer_fraction": 0.7928571428571428,
+                }
+                with self.assertRaises(Feedback) as caught:
+                    policy.check(None, candidate)
+                self.assertIn(flag, str(caught.exception))
+                policy.facts = {"trend": "increasing", flag: False}
+                with self.assertRaises(Feedback):
+                    policy.check(None, candidate)
+                policy.facts = {"trend": "increasing", flag: True}
+                policy.check(None, candidate)
+
+    def test_synthesis_instructions_and_diagnostic_flags(self):
+        policy = AtmosphericPolicy(
+            "Could atmospheric conditions have contributed to pollution accumulation?",
+            "hyp_atmospheric_dynamics",
+        )
+        instructions = " ".join(policy.synthesis.lower().split())
+        for phrase in (
+            "citation arrays, never in prose",
+            "no digits, dates, percentages",
+            "exact supplied value and unit once",
+            "low_wind_condition is explicitly true",
+            "low_boundary_layer_condition is explicitly true",
+            "numeric fractions and means are not boolean diagnostic flags",
+            "describe false, missing or unavailable diagnostics neutrally",
+            "no thresholds, inversion, abnormality, alignment or source-attribution assumptions",
+            "stagnation creates no emissions and proves no causation",
+            "use only listed gaps in missing_evidence",
+        ):
+            self.assertIn(phrase, instructions)
+
+        data = atmospheric_fixture()
+        indicators = data["stagnation_analysis"]["indicators"]
+        indicators.pop("low_wind_condition")
+        indicators.pop("low_boundary_layer_condition")
+        backend = adapt_task02(data)
+        run = ToolRun(Registry(backend, allowed=ALLOWED), LocalConfig())
+        policy.collect(run)
+        context = policy.prepare(run, SpecialistFinding.model_json_schema())
+        self.assertEqual(context["diagnostic_flags"], {
+            "low_wind_condition": "unavailable",
+            "low_boundary_layer_condition": "unavailable",
+        })
+        for name in (PM, MET, STAG):
+            for value in context["evidence"][name]["facts"].values():
+                self.assertIsInstance(value, (str, bool))
+        simple = AtmosphericPolicy("What is the mean wind speed?", "hyp_atmospheric_dynamics")
+        simple_run = ToolRun(Registry(backend, allowed=ALLOWED), LocalConfig())
+        simple.collect(simple_run)
+        simple_run.execute(MET, {})
+        simple_context = simple.prepare(simple_run, SpecialistFinding.model_json_schema())
+        self.assertEqual(simple_context["evidence"][MET]["facts"]["mean_wind_speed"], "1.8 m/s")
+        task = " ".join(context["task"].lower().split())
+        for phrase in (
+            "no dates, percentages, thresholds, estimates, rounded values or invented numbers",
+            "copy an exact supplied value and unit once only when the question explicitly requests",
+            "low_wind_condition is true",
+            "low_boundary_layer_condition is true",
+            "numeric fractions and means are not boolean flags",
+            "describe false or unavailable diagnostics neutrally",
+        ):
+            self.assertIn(phrase, task)
 
     def test_limits(self):
         self.assertEqual(run(max_tools=2)["error"], "tool_limit")
