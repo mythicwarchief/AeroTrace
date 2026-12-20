@@ -4,6 +4,8 @@ import { EmptyState } from "@/components/ui/states";
 import type { InvestigationSummary, HypothesisOutcome } from "@/types/investigation";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, CircleHelp, ShieldAlert, XCircle } from "lucide-react";
+import type { LiveReport } from "@/lib/live-report";
+import { getApiOrigin } from "@/lib/api-client";
 
 function outcomeBadge(outcome: HypothesisOutcome): { className: string; label: string; icon: typeof CheckCircle2 } {
   switch (outcome) {
@@ -30,13 +32,15 @@ function outcomeAccent(outcome: HypothesisOutcome): string {
 export function FindingsPage({
   mode,
   investigation,
+  report,
 }: {
   mode: "demo" | "live";
   investigation: InvestigationSummary | null;
+  report?: LiveReport | null;
 }) {
   const isDemo = mode === "demo" && investigation;
 
-  if (!isDemo) {
+  if (!investigation || (!isDemo && !report)) {
     return (
       <div className="flex flex-col gap-6">
         <div className="atmo-hero-subtle rounded-2xl border border-[var(--app-hero-border)] px-6 py-6">
@@ -50,7 +54,7 @@ export function FindingsPage({
         >
           <EmptyState
             title="No live findings available"
-            description="The running API does not expose investigation or report endpoints in this build. Findings cannot be shown without a verified backend result. Demo mode contains a synthetic example for layout review."
+            description="Select analysis and episode inputs in Investigation, or open an existing API job. Only verified backend facts from a loaded internal report are shown here."
             className="py-10"
           />
         </SectionCard>
@@ -71,19 +75,20 @@ export function FindingsPage({
       <div className="atmo-hero-subtle rounded-2xl border border-[var(--app-hero-border)] px-6 py-6 shadow-[0_14px_40px_var(--app-shadow-strong)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--app-hero-label)]">Findings · Demo fixture</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--app-hero-label)]">Findings · {isDemo ? "Demo fixture" : "Actual API report"}</p>
             <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.02em] text-[var(--app-hero-text)]">Hypothesis assessment</h2>
             <p className="mt-2 max-w-3xl text-[13px] leading-6 text-[var(--app-hero-muted)]">
-              Candidate explanations for the selected episode. Outcomes reflect evidence relationships in this synthetic demo — they are not real investigation conclusions.
+              {isDemo ? "Candidate explanations from a synthetic demo, not real investigation conclusions." :
+                "Verified backend facts with source references. Model interpretations are withheld; execution completion does not establish causal attribution."}
             </p>
           </div>
-          <Badge variant="demo" className="normal-case tracking-normal border-[var(--app-hero-glass-strong)] bg-[var(--app-hero-glass)] text-[var(--app-hero-text)]">Synthetic demo</Badge>
+          <Badge variant="demo" className="normal-case tracking-normal border-[var(--app-hero-glass-strong)] bg-[var(--app-hero-glass)] text-[var(--app-hero-text)]">{isDemo ? "Synthetic demo" : "Internal only · review required"}</Badge>
         </div>
       </div>
 
       <SectionCard
         title="Case outcome"
-        description="Summary of the demo investigation fixture. This is not a real backend result."
+        description={isDemo ? "Summary of a synthetic fixture, not a real backend result." : "Original report status; scientific attribution remains inconclusive."}
       >
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div>
@@ -92,7 +97,7 @@ export function FindingsPage({
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-missing-border bg-missing-muted px-2.5 py-1.5 text-[11px] font-medium text-foreground-muted">
                 <ShieldAlert className="size-3.5" aria-hidden="true" />
-                Outcome: inconclusive (demo)
+                Outcome: inconclusive {isDemo ? "(demo)" : "— scientific review required"}
               </span>
               <span className="inline-flex items-center rounded-md border border-[var(--app-callout-border)] bg-[var(--app-callout-bg)] px-2.5 py-1.5 text-[11px] text-[var(--app-callout-text)]">
                 {investigation.hypotheses.length} candidate hypotheses
@@ -107,6 +112,45 @@ export function FindingsPage({
           </dl>
         </div>
       </SectionCard>
+
+      {!isDemo && report ? <>
+        <SectionCard title="Report verification" description="Job completion, agent execution and scientific verification are separate.">
+          <dl>
+            <FieldRow label="API job" value={investigation.workflowStatus} />
+            <FieldRow label="Agent execution" value={report.executionStatus} />
+            <FieldRow label="Report mode" value={report.mode} />
+            <FieldRow label="Verification" value={report.verificationStatus} />
+            <FieldRow label="Publication" value="internal_only — not canonical publication" />
+            <FieldRow label="Verified backend facts" value={String(report.claims.length)} />
+            <FieldRow label="Rejected claims withheld" value={String(report.rejectedIds.length)} />
+            <FieldRow label="Interpretations requiring review" value={String(report.reviewIds.length)} />
+            <FieldRow label="FIRMS detection count" value={report.detectionCount === null ? "Unknown / unavailable" : String(report.detectionCount)} />
+            <FieldRow label="Temporal overlap" value={report.overlap === null ? "Unknown / unassessed" : String(report.overlap)} />
+            <FieldRow label="Trajectory" value={report.trajectoryAvailable ? "Supplied" : "Unavailable — not evidence against transport"} />
+          </dl>
+          <p className="mt-3 text-[13px]">{report.conclusion}</p>
+          <a className="mt-3 inline-block text-[12px] text-accent-brand"
+            href={`${getApiOrigin()}/api/v1/investigations/${encodeURIComponent(report.investigationId)}/report`}
+            target="_blank" rel="noreferrer">Open structured internal report JSON</a>
+        </SectionCard>
+        <SectionCard title="Agent execution stages" description="Stage success is not scientific verification.">
+          {report.stages.map((stage) => <p key={stage.agentId} className="py-2 text-[13px]">
+            {stage.agentId}: {stage.status} · {stage.modelCalls ?? "unknown"} model calls{stage.error ? ` · ${stage.error}` : ""}
+          </p>)}
+        </SectionCard>
+        <SectionCard title="Verified backend facts" description="Only accepted metric bindings. Rejected and review-required narrative text is never displayed.">
+          {report.claims.length === 0 ? <p>No eligible exact facts were verified.</p> :
+            <ul className="space-y-3">{report.claims.map((claim) => <li key={claim.id} className="rounded border border-border p-3">
+              <p className="text-[13px]">{claim.statement}</p>
+              <p className="mt-1 break-all font-mono text-[11px]">{claim.id} · {claim.evidenceId}</p>
+              <p className="mt-1 text-[11px]">Method: {claim.method ?? "not supplied"} · version: {claim.version ?? "not supplied"}</p>
+            </li>)}</ul>}
+        </SectionCard>
+        <SectionCard title="Missing data and scientific limitations">
+          <ul className="space-y-2 text-[13px]">{[...report.missing, ...report.limitations].map((note, i) =>
+            <li key={`${i}-${note}`}>{note}</li>)}</ul>
+        </SectionCard>
+      </> : null}
 
       <div>
         <div className="mb-3 flex items-end justify-between gap-4">

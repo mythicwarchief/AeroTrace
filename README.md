@@ -52,6 +52,9 @@ See [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md) for the ful
 - docs: Project documentation
 - infra: AWS infrastructure
 
+Local browser/API demo and replay instructions:
+[Live frontend integration](docs/LIVE_FRONTEND_INTEGRATION.md).
+
 ## Team Roles
 
 - **Vaishnav Sunil Nair** — Project Coordinator & Backend, Data Engineering and AWS Integration Lead: `services/api/`, `ml/data_processing/`, `ml/feature_engineering/`, `data/`, `infra/`, `scripts/`.
@@ -164,6 +167,7 @@ New API endpoints (see [docs/API_CONTRACT.md](docs/API_CONTRACT.md)):
 - `GET /api/v1/environmental/coverage`
 - `POST /api/v1/ingestion/jobs` with `job_type` `era5`, `firms` or `atmospheric`
 - `POST /api/v1/analysis/runs`
+- `GET /api/v1/analysis/runs` (persisted-run discovery, cursor pagination and scope filters)
 - `GET /api/v1/analysis/runs/{analysis_id}`
 - `GET /api/v1/analysis/runs/{analysis_id}/evidence`
 - `POST /api/v1/investigations` (requires persisted `analysis_id` and `episode_id`; HTTP 202)

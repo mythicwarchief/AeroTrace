@@ -8,7 +8,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ml.data_processing.evidence import EvidenceRecord
-from ml.data_processing.models import AeroTraceModel, UtcTimestamp
+from ml.data_processing.models import AeroTraceModel, DataCoverage, DataFreshness, UtcTimestamp
+from ml.data_processing.spatial import BoundingBox
 
 from .common import PaginationInfo
 
@@ -65,4 +66,29 @@ class EvidenceListResponse(AeroTraceModel):
     analysis_id: str
     dataset_id: str
     items: list[EvidenceRecord]
+    pagination: PaginationInfo
+
+
+class AnalysisRunSummary(AeroTraceModel):
+    """Compact discovery metadata, without observations or generated findings."""
+
+    analysis_id: str
+    dataset_id: str
+    region: str
+    bbox: BoundingBox
+    start_time: UtcTimestamp
+    end_time: UtcTimestamp
+    generated_at: UtcTimestamp
+    analysis_version: str
+    metric_count: int
+    episode_count: int
+    evidence_count: int
+    source_references: list[str]
+    limitations: list[str]
+    data_coverage: dict[str, DataCoverage]
+    data_freshness: DataFreshness
+
+
+class AnalysisRunListResponse(AeroTraceModel):
+    items: list[AnalysisRunSummary]
     pagination: PaginationInfo

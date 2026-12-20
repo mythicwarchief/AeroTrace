@@ -1,10 +1,9 @@
 /**
- * UI-only workflow state model for the future investigation workflow.
+ * UI-only workflow state model, driven by the live investigation controller.
  *
  * IMPORTANT: This file intentionally does NOT define backend request/response DTOs.
- * The API contract for analysis runs / investigations is still being integrated.
- * When contracts are confirmed, add mapping code at the API boundary (lib/api-client
- * / a dedicated adapter) and keep these UI states decoupled from wire shapes.
+ * API DTOs live in types/api.ts; the controller maps validated job states here.
+ * Keep analysis/episode/scope selection states distinct from backend job status.
  */
 
 export type InvestigationWorkflowStepStatus =
@@ -25,9 +24,8 @@ export interface WorkflowSelection {
 }
 
 /**
- * Placeholder for investigation-creation scope inputs.
- * Fields MUST be added only after POST /api/v1/investigations contract is confirmed.
- * Kept as an explicit empty marker so "configured" is a deliberate user step, not inferred.
+ * Explicit confirmation of the selected persisted inputs, not a new scientific scope.
+ * The controller submits the original analysis/episode IDs; metrics are not rescoped.
  */
 export interface InvestigationScopeDraft {
   confirmed: boolean;

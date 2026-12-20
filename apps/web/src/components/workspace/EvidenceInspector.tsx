@@ -43,6 +43,11 @@ const BASIS_CONFIG: Record<
     icon: FileQuestion,
     className: "border-interpretation-border bg-interpretation-muted text-interpretation-foreground",
   },
+  derived: {
+    label: "Derived diagnostic",
+    icon: BarChart3,
+    className: "border-model-output-border bg-model-output-muted text-model-output-foreground",
+  },
   missing: {
     label: "Missing / unavailable",
     icon: AlertTriangle,
@@ -72,12 +77,16 @@ const RELATIONSHIP_CONFIG: Record<
   missing: {
     label: "Missing",
     badgeVariant: "missing",
-    description: "No record was available for this hypothesis relationship.",
+    description: "No qualified relationship was supplied for this hypothesis. The evidence record itself may still be available.",
   },
 };
 
 function qualityLabel(status: EvidenceQualityStatus): string {
   switch (status) {
+    case "available":
+      return "Available (not a scientific strength rating)";
+    case "partial":
+      return "Partial availability";
     case "valid":
       return "Valid";
     case "suspect":
@@ -89,6 +98,9 @@ function qualityLabel(status: EvidenceQualityStatus): string {
 
 function qualityTone(status: EvidenceQualityStatus): string {
   switch (status) {
+    case "available":
+    case "partial":
+      return "text-foreground-muted";
     case "valid":
       return "text-observation";
     case "suspect":
@@ -168,7 +180,7 @@ export function EvidenceDetailInspector({
             <MetadataRow label="Measurement / value" value={measurementValue} mono={selected.measurement !== null} />
             <MetadataRow label="Timestamp (UTC)" value={selected.timestampUtc ? formatUtc(selected.timestampUtc) : "Not provided"} mono={!!selected.timestampUtc} />
             <MetadataRow label="Geographic scope" value={selected.geographicScope || "Not provided"} />
-            <MetadataRow label="Quality / validation" value={qualityLabel(selected.quality)} />
+            <MetadataRow label={selected.quality === "available" || selected.quality === "partial" ? "Availability" : "Quality / validation"} value={qualityLabel(selected.quality)} />
             <MetadataRow label="Provenance" value={selected.provenance} />
           </dl>
           {selected.limitations ? (

@@ -8,6 +8,7 @@ interface UseAnalysisResult {
   loading: boolean;
   error: string | null;
   createAnalysis: (request: AnalysisRunCreateDTO) => Promise<AnalysisResultDTO | null>;
+  loadAnalysis: (analysisId: string) => Promise<AnalysisResultDTO | null>;
   reset: () => void;
 }
 
@@ -34,7 +35,7 @@ export function useAnalysis(): UseAnalysisResult {
     setLoading(false);
   }, []);
 
-  const createAnalysis = useCallback(async (request: AnalysisRunCreateDTO) => {
+  const requestAnalysis = useCallback(async (load: (signal: AbortSignal) => Promise<AnalysisResultDTO>) => {
     controllerRef.current?.abort();
 
     const controller = new AbortController();
@@ -45,9 +46,7 @@ export function useAnalysis(): UseAnalysisResult {
     setAnalysis(null);
 
     try {
-      const result = await api.createAnalysis(request, {
-        signal: controller.signal,
-      });
+      const result = await load(controller.signal);
 
       if (!mountedRef.current || controller.signal.aborted) return null;
 
@@ -66,5 +65,9 @@ export function useAnalysis(): UseAnalysisResult {
     }
   }, []);
 
-  return { analysis, loading, error, createAnalysis, reset };
+  const createAnalysis = useCallback((request: AnalysisRunCreateDTO) =>
+    requestAnalysis((signal) => api.createAnalysis(request, { signal })), [requestAnalysis]);
+  const loadAnalysis = useCallback((id: string) =>
+    requestAnalysis((signal) => api.getAnalysis(id, { signal })), [requestAnalysis]);
+  return { analysis, loading, error, createAnalysis, loadAnalysis, reset };
 }

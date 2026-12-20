@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Query, Request, Response, status
-from pydantic import ValidationError
 
 from ml.data_processing.evidence import AnalysisResult
+from ml.data_processing.normalisation import parse_utc_datetime
 from ml.data_processing.investigation import (
     build_investigation_dataset,
     save_investigation_dataset,
@@ -18,10 +18,15 @@ from ml.feature_engineering.analysis import (
     save_analysis_result,
 )
 
-from ..errors import BadRequest, DataUnavailable, NotFound, ValidationFailed
+from ..errors import BadRequest, DataUnavailable, InvalidCursor, NotFound, ValidationFailed
 from ..pagination import decode_cursor, encode_cursor
 from ..repositories import _safe_identifier
-from ..schemas.analysis import AnalysisRunCreate, EvidenceListResponse
+from ..schemas.analysis import (
+    AnalysisRunCreate,
+    AnalysisRunListResponse,
+    AnalysisRunSummary,
+    EvidenceListResponse,
+)
 from ..schemas.common import PaginationInfo
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
@@ -122,7 +127,7 @@ def _load_result(paths, analysis_id: str) -> AnalysisResult:  # type: ignore[no-
     safe_id = _safe_identifier(analysis_id, kind="analysis run")
     try:
         result = load_analysis_result(paths, safe_id)
-    except ValidationError as exc:
+    except (ValueError, OSError) as exc:
         raise DataUnavailable(
             "The persisted analysis result could not be read.",
             details={"analysis_id": safe_id, "reason": type(exc).__name__},
@@ -130,6 +135,76 @@ def _load_result(paths, analysis_id: str) -> AnalysisResult:  # type: ignore[no-
     if result is None:
         raise NotFound(f"Unknown analysis run: {analysis_id}")
     return result
+
+
+@router.get(
+    "/runs",
+    response_model=AnalysisRunListResponse,
+    summary="Discover persisted deterministic analysis runs",
+)
+def list_analysis_runs(
+    request: Request,
+    region: str | None = Query(default=None),
+    dataset_id: str | None = Query(default=None),
+    start_time: str | None = Query(default=None),
+    end_time: str | None = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=500),
+    cursor: str | None = Query(default=None),
+) -> AnalysisRunListResponse:
+    """List existing runs by ID; time filters select overlapping [start, end) windows."""
+    try:
+        if any(value is not None and not value.endswith("Z") for value in (start_time, end_time)):
+            raise ValueError("UTC Z suffix required")
+        start = parse_utc_datetime(start_time) if start_time is not None else None
+        end = parse_utc_datetime(end_time) if end_time is not None else None
+    except ValueError as exc:
+        raise ValidationFailed("Time filters must be UTC ISO 8601 timestamps ending in Z.") from exc
+    if start is not None and end is not None and end <= start:
+        raise BadRequest("end_time must be after start_time.")
+    last_id = None
+    if cursor is not None:
+        payload = decode_cursor(cursor, ("analysis_id",))
+        if not isinstance(payload["analysis_id"], str):
+            raise InvalidCursor("Pagination cursor has an invalid analysis ID.")
+        last_id = payload["analysis_id"]
+
+    paths = request.app.state.paths
+    items = []
+    for path in sorted(paths.analysis_dir.glob("analysis_*.json")):
+        if last_id is not None and path.stem <= last_id:
+            continue
+        result = _load_result(paths, path.stem)
+        if result.analysis_id != path.stem:
+            raise DataUnavailable("The persisted analysis identity does not match its filename.")
+        if region is not None and result.region.casefold() != region.casefold():
+            continue
+        if dataset_id is not None and result.dataset_id != dataset_id:
+            continue
+        if start is not None and result.end_time <= start:
+            continue
+        if end is not None and result.start_time >= end:
+            continue
+        items.append(AnalysisRunSummary(
+            **{key: getattr(result, key) for key in (
+                "analysis_id", "dataset_id", "region", "bbox", "start_time", "end_time",
+                "generated_at", "analysis_version", "source_references", "limitations",
+                "data_coverage", "data_freshness",
+            )},
+            metric_count=len(result.metrics),
+            episode_count=len(result.episodes),
+            evidence_count=len(result.evidence),
+        ))
+        if len(items) > limit:
+            break
+    has_more = len(items) > limit
+    page = items[:limit]
+    return AnalysisRunListResponse(
+        items=page,
+        pagination=PaginationInfo(
+            limit=limit, has_more=has_more,
+            next_cursor=encode_cursor({"analysis_id": page[-1].analysis_id}) if has_more else None,
+        ),
+    )
 
 
 @router.get(

@@ -771,6 +771,37 @@ Responses:
 - HTTP 422 `VALIDATION_ERROR` for schema or semantic validation failures.
 - Hypothesis evidence summaries remain `outcome="inconclusive"` with `confidence=null`; no threshold-free causal claim is made.
 
+### Discover persisted deterministic analysis runs
+
+`GET /api/v1/analysis/runs`
+
+Read-only discovery; does not rerun ingestion, deterministic analysis or agents.
+Returns the standard `items`/`pagination` list envelope (default limit 100,
+maximum 500), sorted by `analysis_id` ascending. An empty catalogue is HTTP 200
+with `items: []`. Keep filters unchanged while following a cursor.
+
+Optional filters:
+- `region`: case-insensitive exact match.
+- `dataset_id`: exact persisted dataset ID.
+- `start_time`, `end_time`: UTC timestamps ending in `Z`; select analysis windows
+  overlapping the requested half-open interval. A run ending exactly at the
+  filter start, or starting exactly at its end, does not match. Each bound can
+  be supplied alone; when both are supplied, end must be later than start.
+
+Each item contains `analysis_id`, `dataset_id`, `region`, `bbox`, `start_time`,
+`end_time`, `generated_at`, `analysis_version`, `metric_count`, `episode_count`,
+`evidence_count`, `source_references`, `limitations`, `data_coverage` and
+`data_freshness`, preserved from the persisted native analysis. No full evidence,
+metric time series or observation-reference arrays are returned. Load the
+existing detail endpoint below to select original episode IDs.
+
+Malformed cursors return HTTP 400 `INVALID_CURSOR`; invalid time filters return
+HTTP 422 `VALIDATION_ERROR`, reversed/equal windows HTTP 400 `INVALID_REQUEST`.
+Unreadable/corrupt persisted results or filename/record identity mismatches fail
+explicitly with HTTP 503 `DATA_UNAVAILABLE`, rather than silently disappearing
+from discovery. Metadata counts are catalogue counts, not scientific attribution
+or confidence.
+
 ### Retrieve deterministic analysis result (added in Task 02)
 
 `GET /api/v1/analysis/runs/{analysis_id}`

@@ -6,9 +6,8 @@ import { cn } from "@/lib/utils";
 /**
  * Presentational episode selector.
  *
- * Contract dependency (NOT wired): GET /api/v1/analysis/runs/{analysis_id}
- * (returns analysis details including episodes). Episode field shape is unknown, so this
- * component renders only caller-provided labels/metadata.
+ * The controller loads GET /api/v1/analysis/runs/{analysis_id}; this component
+ * renders caller-provided original episode IDs and labels without inferring episodes.
  */
 
 export interface EpisodeOption {
@@ -60,7 +59,7 @@ export function EpisodeSelectionPanel({
             </p>
           </div>
         ) : loading ? (
-          <p className="text-[12px] text-foreground-muted">Loading episodes?</p>
+          <p className="text-[12px] text-foreground-muted">Loading episodes…</p>
         ) : error ? (
           <div className="rounded-md border border-suspect-border bg-suspect-muted/30 px-3 py-3 text-[12px] leading-6 text-foreground-muted">
             <p className="font-medium text-suspect-foreground">Episodes unavailable</p>
@@ -73,7 +72,7 @@ export function EpisodeSelectionPanel({
               <div>
                 <p className="text-[13px] font-medium text-foreground">No episodes loaded</p>
                 <p className="mt-1 text-[12px] leading-6 text-foreground-muted">
-                  Episodes will be listed from the selected analysis detail response when the endpoint is integrated. No episode IDs are assumed.
+                  The selected analysis returned no screening episodes. Choose another analysis or create one from available source data; no episode IDs are assumed.
                 </p>
               </div>
             </div>

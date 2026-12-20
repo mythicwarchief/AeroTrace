@@ -286,6 +286,17 @@ export interface AnalysisResultDTO {
   provenance: EvidenceProvenanceDTO;
 }
 
+export type AnalysisRunSummaryDTO = Pick<AnalysisResultDTO,
+  "analysis_id" | "dataset_id" | "region" | "bbox" | "start_time" | "end_time" |
+  "generated_at" | "analysis_version" | "source_references" | "limitations" |
+  "data_coverage" | "data_freshness"
+> & { metric_count: number; episode_count: number; evidence_count: number };
+
+export interface AnalysisRunListResponseDTO {
+  items: AnalysisRunSummaryDTO[];
+  pagination: PaginationInfo;
+}
+
 export interface AnalysisConfigRequestDTO {
   pm25_episode_threshold_ugm3?: number;
   min_affected_stations?: number;

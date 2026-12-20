@@ -139,8 +139,9 @@ function isAbortReason(reason: unknown): boolean {
   return reason instanceof DOMException && reason.name === "AbortError";
 }
 
-function validateExpectedShape(path: string, payload: unknown): payload is Record<string, unknown> {
+function validateExpectedShape(path: string, payload: unknown, method: "GET" | "POST"): payload is Record<string, unknown> {
   if (!isRecord(payload)) return false;
+  path = path.split("?")[0] ?? path;
   switch (path) {
     case "/health":
       return payload.status === "ok" && typeof payload.service === "string" && typeof payload.version === "string";
@@ -160,6 +161,7 @@ function validateExpectedShape(path: string, payload: unknown): payload is Recor
         isRecord(payload.data_freshness)
       );
     case "/api/v1/analysis/runs":
+      if (method === "GET") return Array.isArray(payload.items) && isRecord(payload.pagination);
       return (
         typeof payload.analysis_id === "string" &&
         typeof payload.dataset_id === "string" &&
@@ -168,7 +170,7 @@ function validateExpectedShape(path: string, payload: unknown): payload is Recor
         Array.isArray(payload.evidence)
       );
     default:
-      if (path.startsWith("/api/v1/investigations/") &&
+      if ((path === "/api/v1/investigations" || path.startsWith("/api/v1/investigations/")) &&
           !path.endsWith("/results") && !path.endsWith("/report")) {
         return (
           typeof payload.investigation_id === "string" &&
@@ -176,6 +178,10 @@ function validateExpectedShape(path: string, payload: unknown): payload is Recor
           typeof payload.episode_id === "string" &&
           ["queued", "running", "completed", "failed"].includes(String(payload.status))
         );
+      }
+      if (path.startsWith("/api/v1/analysis/runs/")) {
+        return typeof payload.analysis_id === "string" && typeof payload.dataset_id === "string" &&
+          Array.isArray(payload.episodes) && Array.isArray(payload.metrics) && Array.isArray(payload.evidence);
       }
       if (path.startsWith("/api/v1/stations")) {
         return Array.isArray(payload.items) && isRecord(payload.pagination);
@@ -235,7 +241,7 @@ async function requestJson<T>(path: string, options: RequestConfig = {}): Promis
     if (!response.ok) {
       throw extractApiError(payload, response.status, url);
     }
-    if (!validateExpectedShape(path, payload)) {
+    if (!validateExpectedShape(path, payload, options.method ?? "GET")) {
       const preview = typeof payload === "string" ? truncate(payload.trim()) : null;
       throw new ApiError({
         message: preview
@@ -279,6 +285,12 @@ async function requestJson<T>(path: string, options: RequestConfig = {}): Promis
 }
 
 export const api = {
+  getAnalysisRuns: (cursor?: string, options?: RequestOptions) =>
+    requestJson<import("@/types/api").AnalysisRunListResponseDTO>(
+      `/api/v1/analysis/runs?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, options),
+  getAnalysis: (analysisId: string, options?: RequestOptions) =>
+    requestJson<import("@/types/api").AnalysisResultDTO>(
+      `/api/v1/analysis/runs/${encodeURIComponent(analysisId)}`, options),
   getHealth: (options?: RequestOptions) =>
     requestJson<import("@/types/api").HealthResponse>("/health", options),
   getVersion: (options?: RequestOptions) =>

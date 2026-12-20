@@ -12,6 +12,7 @@ import type { EnvironmentalCoverageResponse, StationListResponse } from "@/types
 import type { InvestigationSummary, StationMapPoint, TimeSeriesMeta, TimeSeriesPoint } from "@/types/investigation";
 import { AtmosphericChart } from "@/components/workspace/AtmosphericChart";
 import { InvestigationWorkflowPlanner } from "@/components/workspace/InvestigationWorkflowPlanner";
+import type { LiveInvestigationController } from "@/lib/use-live-investigation";
 
 export function InvestigationPage({
   mode,
@@ -27,6 +28,7 @@ export function InvestigationPage({
   stationsError,
   onRetry,
   apiOrigin,
+  controller,
 }: {
   mode: "demo" | "live";
   investigation: InvestigationSummary | null;
@@ -41,6 +43,7 @@ export function InvestigationPage({
   stationsError: string | null;
   onRetry: () => void;
   apiOrigin: string;
+  controller?: LiveInvestigationController;
 }) {
   const isDemo = mode === "demo" && investigation;
   const [selectedStationId, setSelectedStationId] = useState<string | null>(
@@ -54,7 +57,11 @@ export function InvestigationPage({
     concentration: Boolean(isDemo),
   });
 
-  const windowLabel = isDemo ? investigation.windowLabel : formatUtcRange(coverage?.start_time ?? null, coverage?.end_time ?? null);
+  const selectedAnalysis = controller?.analysisRequest.analysis;
+  const liveRegion = selectedAnalysis?.region ?? coverage?.region ?? "Unavailable";
+  const windowLabel = isDemo ? investigation.windowLabel : formatUtcRange(
+    selectedAnalysis?.start_time ?? coverage?.start_time ?? null,
+    selectedAnalysis?.end_time ?? coverage?.end_time ?? null);
 
   return (
     <div className="flex flex-col gap-5">
@@ -78,7 +85,7 @@ export function InvestigationPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <HeroChip icon={<MapPinned className="size-3.5" />} label="Region" value={isDemo ? investigation.region : "Delhi-NCR"} />
+            <HeroChip icon={<MapPinned className="size-3.5" />} label="Region" value={isDemo ? investigation.region : liveRegion} />
             <HeroChip icon={<Radio className="size-3.5" />} label="Pollutant" value={isDemo ? investigation.pollutant : "PM2.5"} />
             <HeroChip icon={<CalendarClock className="size-3.5" />} label="Window (UTC)" value={windowLabel} mono />
             <HeroChip icon={<span className={isDemo ? "size-2 rounded-full bg-[var(--app-accent-bright)]" : "size-2 rounded-full bg-[var(--app-sidebar-status-warning)]"} aria-hidden="true" />} label="Mode" value={isDemo ? "Demo (synthetic)" : "Live (API metadata)"} />
@@ -131,7 +138,7 @@ export function InvestigationPage({
           <SectionCard title="Environmental context" description="Scope and data-handling notes." contentClassName="px-4 py-3">
             <dl className="space-y-0">
               <FieldRow label="Mode" value={isDemo ? "Demo (static fixture)" : "Live (API metadata)"} />
-              <FieldRow label="Region" value={isDemo ? investigation.region : "Delhi-NCR"} />
+              <FieldRow label="Region" value={isDemo ? investigation.region : liveRegion} />
               <FieldRow label="Pollutant" value={isDemo ? investigation.pollutant : "PM2.5"} />
               <FieldRow label="Window (UTC)" value={windowLabel} mono />
               <FieldRow label="Map basemap" value="OpenStreetMap (real geography)" />
@@ -147,7 +154,7 @@ export function InvestigationPage({
       </div>
 
       {/* Workflow (live) - visually coherent but secondary to map */}
-      {!isDemo ? <InvestigationWorkflowPlanner /> : null}
+      {!isDemo && controller ? <InvestigationWorkflowPlanner controller={controller} /> : null}
 
       {/* Atmospheric analytics */}
       <div>
@@ -172,7 +179,7 @@ export function InvestigationPage({
                 observationTrack={
                   <EmptyState
                     title="No live time series loaded"
-                    description="The live API currently exposes coverage and station metadata only. Observation series are not fabricated."
+                    description="This frontend has not connected live observation series; coverage and station metadata are shown separately. Observation series are not fabricated."
                     className="py-8"
                   />
                 }

@@ -11,12 +11,12 @@ export type HypothesisOutcome =
   | "unsupported"
   | "inconclusive"
 
-export type EvidenceBasis = "observation" | "model_output" | "interpretation" | "missing"
+export type EvidenceBasis = "observation" | "model_output" | "derived" | "interpretation" | "missing"
 export type StationQuality = "valid" | "suspect" | "missing"
 
 /** Four explicit relationship states. Relationship is never inferred from a global label. */
 export type EvidenceRelationship = "supporting" | "contradictory" | "contextual" | "missing"
-export type EvidenceQualityStatus = StationQuality
+export type EvidenceQualityStatus = StationQuality | "available" | "partial"
 
 export interface EvidenceItem {
   id: string

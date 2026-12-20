@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/ui/states";
 import { EvidenceMatrix } from "@/components/workspace/EvidenceMatrix";
 import { EvidenceDetailInspector } from "@/components/workspace/EvidenceInspector";
 import type { InvestigationSummary } from "@/types/investigation";
+import type { LiveReport } from "@/lib/live-report";
 
 export function EvidenceLibraryPage({
   mode,
@@ -12,6 +13,7 @@ export function EvidenceLibraryPage({
   selectedHypothesisId,
   onSelectEvidence,
   onSelectHypothesis,
+  report,
 }: {
   mode: "demo" | "live";
   investigation: InvestigationSummary | null;
@@ -19,10 +21,11 @@ export function EvidenceLibraryPage({
   selectedHypothesisId: string | null;
   onSelectEvidence: (id: string) => void;
   onSelectHypothesis: (id: string) => void;
+  report?: LiveReport | null;
 }) {
   const isDemo = mode === "demo" && investigation;
 
-  if (!isDemo) {
+  if (!investigation || (!isDemo && !report)) {
     return (
       <div className="flex flex-col gap-6">
         <Hero
@@ -32,7 +35,7 @@ export function EvidenceLibraryPage({
         />
         <EmptyState
           title="No live evidence records"
-          description="This build does not load investigation or report endpoints. Live mode stays limited to source coverage and station metadata returned by the API."
+            description="Load a completed API investigation first. No synthetic evidence is substituted while the report is unavailable."
         />
       </div>
     );
@@ -41,15 +44,15 @@ export function EvidenceLibraryPage({
   return (
     <div className="flex flex-col gap-6">
       <Hero
-        eyebrow="Demo investigation "
+        eyebrow={isDemo ? "Demo investigation" : "Actual API report · internal only"}
         title="Evidence library"
-        description="Static synthetic evidence used to review provenance, quality status, and relationships to candidate hypotheses."
+        description={isDemo ? "Static synthetic evidence for layout review." : "Original evidence IDs and embedded provenance from the verified report. Context links do not establish source contribution."}
       />
 
       <SectionCard
         title="Case context"
         description="Evidence is never presented as a measurement unless its source basis is explicit."
-        action={<Badge variant="demo" className="normal-case tracking-normal">Synthetic demo</Badge>}
+        action={<Badge variant="demo" className="normal-case tracking-normal">{isDemo ? "Synthetic demo" : "Internal only · inconclusive attribution"}</Badge>}
       >
         <div className="grid gap-3 sm:grid-cols-3 text-[12px]">
           <p><span className="font-semibold text-foreground">Investigation:</span> <span className="font-mono text-foreground-muted">{investigation.investigationId}</span></p>

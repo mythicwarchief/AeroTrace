@@ -114,7 +114,7 @@ export function WorkflowStatusPanel({
           </div>
         ) : (
           <p className="mt-4 text-[11px] leading-5 text-foreground-subtle">
-            No investigation has been created. The workflow will create one via the API when integrated.
+            No investigation has been created. Select valid inputs and confirm the scope to submit via the API.
           </p>
         )}
 
@@ -129,7 +129,7 @@ export function WorkflowStatusPanel({
 
         {status === "idle" ? (
           <p className="mt-4 text-[12px] leading-6 text-foreground-muted">
-            Select a persisted analysis run to begin. This UI does not fetch or assume analysis records until the backend contract is wired.
+            Select a persisted analysis run from the API to begin. No analysis or episode IDs are assumed.
           </p>
         ) : null}
       </CardContent>

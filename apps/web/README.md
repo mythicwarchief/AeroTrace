@@ -1,5 +1,22 @@
 # React + TypeScript + Vite
 
+## AeroTrace Live integration
+
+See [the live integration runbook](../../docs/LIVE_FRONTEND_INTEGRATION.md)
+for API startup, actual persisted-job replay (without inference), real submission,
+scientific limitations and verification results.
+
+```sh
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+npm test
+npm run build
+npm run lint
+```
+
+`npm test` uses Node's built-in runner with native TypeScript stripping (Node
+22.18+; tested on Node 24). No testing dependency was added.
+The existing framework/template notes below are retained.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

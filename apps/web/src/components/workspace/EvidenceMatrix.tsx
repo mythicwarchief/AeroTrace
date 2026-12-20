@@ -65,6 +65,10 @@ const BASIS_CONFIG: Record<EvidenceBasis, { label: string; className: string }> 
     label: "Interpretation",
     className: "border-interpretation-border bg-interpretation-muted text-interpretation-foreground",
   },
+  derived: {
+    label: "Derived diagnostic",
+    className: "border-model-output-border bg-model-output-muted text-model-output-foreground",
+  },
   missing: {
     label: "Missing / unavailable",
     className: "border-missing-border bg-missing-muted text-foreground-muted",

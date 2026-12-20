@@ -10,6 +10,8 @@ import { InvestigationPage } from "@/components/pages/InvestigationPage";
 import { FindingsPage } from "@/components/pages/FindingsPage";
 import { EvidenceLibraryPage } from "@/components/pages/EvidenceLibraryPage";
 import { getLiveConnectionStatus, useLiveData } from "@/lib/use-live-data";
+import { useLiveInvestigation } from "@/lib/use-live-investigation";
+import { LiveResultStatus } from "@/components/workspace/LiveResultStatus";
 import { getApiOrigin, type ApiMode } from "@/lib/api-client";
 import type { AppSection } from "@/types/navigation";
 import { SECTIONS } from "@/types/navigation";
@@ -160,6 +162,9 @@ function LiveApp({
 }) {
   const [section, setSection] = useState<AppSection>(initialSection);
   const { health, version, coverage, stations, refresh } = useLiveData();
+  const controller = useLiveInvestigation();
+  const [liveEvidenceId, setLiveEvidenceId] = useState<string | null>(null);
+  const [liveHypothesisId, setLiveHypothesisId] = useState<string | null>(null);
   const apiOrigin = getApiOrigin();
 
   const connectionStatus: LiveConnectionStatus = getLiveConnectionStatus([health, version, coverage, stations]);
@@ -203,7 +208,7 @@ function LiveApp({
             eyebrow="AeroTrace workspace"
             title={page.label}
             description={page.description}
-            status={null}
+            status={controller.job?.status ?? null}
             isDemoData={false}
             meta={
               <>
@@ -231,6 +236,7 @@ function LiveApp({
       }
     >
       <SectionTransition sectionKey={`live-${section}`}>
+        {section === "findings" || section === "evidence" ? <LiveResultStatus controller={controller} /> : null}
         {section === "overview" ? (
           <OverviewPage mode="live" investigation={null} coverage={coverage.data} stations={stations.data} onNavigate={handleSectionChange} />
         ) : null}
@@ -250,19 +256,21 @@ function LiveApp({
             stationsError={stations.error}
             onRetry={refresh}
             apiOrigin={apiOrigin}
+            controller={controller}
           />
         ) : null}
 
-        {section === "findings" ? <FindingsPage mode="live" investigation={null} /> : null}
+        {section === "findings" ? <FindingsPage mode="live" investigation={controller.investigation} report={controller.report} /> : null}
 
         {section === "evidence" ? (
           <EvidenceLibraryPage
             mode="live"
-            investigation={null}
-            selectedEvidenceId={null}
-            selectedHypothesisId={null}
-            onSelectEvidence={() => {}}
-            onSelectHypothesis={() => {}}
+            investigation={controller.investigation}
+            report={controller.report}
+            selectedEvidenceId={liveEvidenceId}
+            selectedHypothesisId={liveHypothesisId}
+            onSelectEvidence={setLiveEvidenceId}
+            onSelectHypothesis={setLiveHypothesisId}
           />
         ) : null}
       </SectionTransition>
