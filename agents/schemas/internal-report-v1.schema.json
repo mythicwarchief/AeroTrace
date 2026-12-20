@@ -1,0 +1,758 @@
+{
+  "$defs": {
+    "ClaimCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "pattern": "^claim_\\S+$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "statement": {
+          "pattern": "\\S",
+          "title": "Statement",
+          "type": "string"
+        },
+        "claim_type": {
+          "enum": [
+            "observation",
+            "model_diagnostic",
+            "interpretation",
+            "hypothesis_assessment"
+          ],
+          "title": "Claim Type",
+          "type": "string"
+        },
+        "origin": {
+          "title": "Origin",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "failed",
+            "not_verified"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "metric": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "claim_id",
+        "statement",
+        "claim_type",
+        "origin",
+        "status",
+        "evidence_ids",
+        "reasons"
+      ],
+      "title": "ClaimCheck",
+      "type": "object"
+    },
+    "EvidenceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "pattern": "^\\S+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "evidence_type": {
+          "title": "Evidence Type",
+          "type": "string"
+        },
+        "source_category": {
+          "title": "Source Category",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "scope": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Scope",
+          "type": "object"
+        },
+        "provenance_ids": {
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "title": "Provenance Ids",
+          "type": "array"
+        },
+        "provenance": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "object"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "retrieved_by": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Retrieved By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "channel",
+        "evidence_type",
+        "source_category",
+        "status",
+        "scope",
+        "provenance_ids",
+        "provenance",
+        "retrieved_by"
+      ],
+      "title": "EvidenceReference",
+      "type": "object"
+    },
+    "EvidenceStates": {
+      "additionalProperties": false,
+      "properties": {
+        "firms": {
+          "enum": [
+            "positive",
+            "zero",
+            "unknown"
+          ],
+          "title": "Firms",
+          "type": "string"
+        },
+        "detection_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detection Count"
+        },
+        "overlap": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Overlap"
+        },
+        "trajectory_available": {
+          "title": "Trajectory Available",
+          "type": "boolean"
+        },
+        "pm25_trend": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pm25 Trend"
+        }
+      },
+      "required": [
+        "firms",
+        "detection_count",
+        "overlap",
+        "trajectory_available",
+        "pm25_trend"
+      ],
+      "title": "EvidenceStates",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "MetricBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "pattern": "^\\S+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "field": {
+          "pattern": "\\S",
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "calculation_method": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calculation Method"
+        },
+        "calculation_version": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calculation Version"
+        },
+        "provenance_ids": {
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "title": "Provenance Ids",
+          "type": "array"
+        },
+        "scope": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "field",
+        "value",
+        "scope"
+      ],
+      "title": "MetricBinding",
+      "type": "object"
+    },
+    "ReportHypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "outcome": {
+          "const": "inconclusive",
+          "default": "inconclusive",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "confidence": {
+          "default": null,
+          "title": "Confidence",
+          "type": "null"
+        },
+        "confidence_calibration": {
+          "default": null,
+          "title": "Confidence Calibration",
+          "type": "null"
+        },
+        "evidence_strength": {
+          "default": null,
+          "title": "Evidence Strength",
+          "type": "null"
+        },
+        "review_status": {
+          "const": "review_required",
+          "default": "review_required",
+          "title": "Review Status",
+          "type": "string"
+        },
+        "supporting_evidence_ids": {
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "title": "Supporting Evidence Ids",
+          "type": "array"
+        },
+        "contradictory_evidence_ids": {
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "title": "Contradictory Evidence Ids",
+          "type": "array"
+        },
+        "context_evidence_ids": {
+          "items": {
+            "pattern": "^\\S+$",
+            "type": "string"
+          },
+          "title": "Context Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "supporting_evidence_ids",
+        "contradictory_evidence_ids",
+        "context_evidence_ids"
+      ],
+      "title": "ReportHypothesis",
+      "type": "object"
+    },
+    "ReportVerification": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "passed",
+            "passed_with_rejections",
+            "review_required",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "verifier_version": {
+          "title": "Verifier Version",
+          "type": "string"
+        },
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "accepted_claim_ids": {
+          "items": {
+            "pattern": "^claim_\\S+$",
+            "type": "string"
+          },
+          "title": "Accepted Claim Ids",
+          "type": "array"
+        },
+        "rejected_claim_ids": {
+          "items": {
+            "pattern": "^claim_\\S+$",
+            "type": "string"
+          },
+          "title": "Rejected Claim Ids",
+          "type": "array"
+        },
+        "review_required_claim_ids": {
+          "items": {
+            "pattern": "^claim_\\S+$",
+            "type": "string"
+          },
+          "title": "Review Required Claim Ids",
+          "type": "array"
+        },
+        "issues": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Issues",
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "verifier_version",
+        "checked_at",
+        "accepted_claim_ids",
+        "rejected_claim_ids",
+        "review_required_claim_ids",
+        "issues"
+      ],
+      "title": "ReportVerification",
+      "type": "object"
+    },
+    "StageReport": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "latency_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latency Ms"
+        },
+        "model_calls": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Calls"
+        },
+        "repairs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repairs"
+        },
+        "tool_calls": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "object"
+          },
+          "title": "Tool Calls",
+          "type": "array"
+        },
+        "usage": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "object"
+          },
+          "title": "Usage",
+          "type": "array"
+        },
+        "qualified_claim_ids": {
+          "items": {
+            "pattern": "^claim_\\S+$",
+            "type": "string"
+          },
+          "title": "Qualified Claim Ids",
+          "type": "array"
+        },
+        "rejected_claim_ids": {
+          "items": {
+            "pattern": "^claim_\\S+$",
+            "type": "string"
+          },
+          "title": "Rejected Claim Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "agent_id",
+        "status",
+        "error",
+        "latency_ms",
+        "model_calls",
+        "repairs",
+        "tool_calls",
+        "usage",
+        "qualified_claim_ids",
+        "rejected_claim_ids"
+      ],
+      "title": "StageReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Frontend-facing local report; deliberately separate from canonical publication.",
+  "properties": {
+    "schema_version": {
+      "const": "internal-report-v1",
+      "default": "internal-report-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "internal_only",
+      "default": "internal_only",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "investigation_id": {
+      "pattern": "^\\S+$",
+      "title": "Investigation Id",
+      "type": "string"
+    },
+    "episode_id": {
+      "anyOf": [
+        {
+          "pattern": "^\\S+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Episode Id"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "mode": {
+      "enum": [
+        "verified_facts",
+        "qualified",
+        "deterministic_fallback"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "execution_status": {
+      "title": "Execution Status",
+      "type": "string"
+    },
+    "execution_error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Execution Error"
+    },
+    "scope": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Scope",
+      "type": "object"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "conclusion": {
+      "title": "Conclusion",
+      "type": "string"
+    },
+    "integrity": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Integrity",
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/StageReport"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "hypotheses": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ReportHypothesis"
+      },
+      "title": "Hypotheses",
+      "type": "object"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/ClaimCheck"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceReference"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "supporting_evidence": {
+      "items": {
+        "pattern": "^\\S+$",
+        "type": "string"
+      },
+      "title": "Supporting Evidence",
+      "type": "array"
+    },
+    "contradictory_evidence": {
+      "items": {
+        "pattern": "^\\S+$",
+        "type": "string"
+      },
+      "title": "Contradictory Evidence",
+      "type": "array"
+    },
+    "shared_dependencies": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Shared Dependencies",
+      "type": "object"
+    },
+    "missing_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Evidence",
+      "type": "array"
+    },
+    "evidence_states": {
+      "$ref": "#/$defs/EvidenceStates"
+    },
+    "uncertainties": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainties",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "verification": {
+      "$ref": "#/$defs/ReportVerification"
+    },
+    "execution_metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Execution Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "investigation_id",
+    "episode_id",
+    "synthetic",
+    "mode",
+    "execution_status",
+    "execution_error",
+    "scope",
+    "summary",
+    "conclusion",
+    "integrity",
+    "findings",
+    "hypotheses",
+    "claims",
+    "evidence",
+    "supporting_evidence",
+    "contradictory_evidence",
+    "shared_dependencies",
+    "missing_evidence",
+    "evidence_states",
+    "uncertainties",
+    "limitations",
+    "verification",
+    "execution_metadata"
+  ],
+  "title": "InvestigationReportDraft",
+  "type": "object"
+}

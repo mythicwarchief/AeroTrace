@@ -1,5 +1,12 @@
 # Frontend handoff — Phase 10/11 (Gautam)
 
+Current consolidated reference: [maintainer guide](MAINTAINER_GUIDE.md),
+especially the report contract/data boundary and independent saved-report reading.
+Use the [exact generated JSON schema](report-schema.json)
+(also at the retained [versioned path](schemas/internal-report-v1.schema.json))
+and [offline validation instructions](schemas/README.md); the schema is not a
+license to display audit narratives or publish canonical findings.
+
 ## Actual Task 02 integration update
 
 Backend integration targets `c8f5eb7`; the “absent backend” statements in
