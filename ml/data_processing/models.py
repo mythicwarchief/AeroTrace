@@ -60,6 +60,7 @@ ValueNature = Literal["observed", "reanalysed", "derived", "inferred"]
 AggregationMode = Literal["raw", "hourly"]
 JobType = Literal["discover", "measurements", "era5", "firms", "atmospheric"]
 JobStatus = Literal["queued", "running", "completed", "failed"]
+InvestigationStatus = Literal["queued", "running", "completed", "failed"]
 FreshnessStatus = Literal["fresh", "stale", "unknown", "not_applicable"]
 GapReason = Literal["source_missing", "quality_rejected", "not_ingested", "unknown"]
 
@@ -212,3 +213,33 @@ class IngestionJob(AeroTraceModel):
     parameters: dict[str, Any] = Field(default_factory=dict)
     result: dict[str, Any] | None = None
     error: IngestionJobError | None = None
+
+
+class InvestigationJobError(AeroTraceModel):
+    """Structured failure detail persisted with an investigation job."""
+
+    code: str
+    message: str
+    details: dict[str, Any] = Field(default_factory=dict)
+    request_id: str | None = None
+
+
+class InvestigationJob(AeroTraceModel):
+    """Persisted orchestration state for one asynchronous investigation.
+
+    Deliberately separate from :class:`IngestionJob`: investigations run the
+    agent pipeline against an existing persisted analysis result and store an
+    approved report separately from this job resource.
+    """
+
+    investigation_id: str
+    analysis_id: str
+    dataset_id: str
+    episode_id: str
+    status: InvestigationStatus
+    created_at: UtcTimestamp
+    updated_at: UtcTimestamp
+    started_at: UtcTimestamp | None = None
+    completed_at: UtcTimestamp | None = None
+    investigation_scope: dict[str, Any] | None = None
+    error: InvestigationJobError | None = None

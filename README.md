@@ -125,8 +125,9 @@ responses (`status="empty"`, not a failure) from request failures
 Raw responses, normalised datasets, run manifests and job records are written
 under `data/` and remain outside Git. See [services/api/README.md](services/api/README.md)
 and [data/metadata/README.md](data/metadata/README.md) for the data layout.
-`interval=daily` observation aggregation and investigation endpoints are not
-implemented in this milestone.
+`interval=daily` observation aggregation and standalone episode endpoints are
+not implemented in this milestone. Asynchronous investigation endpoints are
+implemented as described below.
 
 ## Atmospheric Data Integration (Task 02)
 
@@ -165,6 +166,16 @@ New API endpoints (see [docs/API_CONTRACT.md](docs/API_CONTRACT.md)):
 - `POST /api/v1/analysis/runs`
 - `GET /api/v1/analysis/runs/{analysis_id}`
 - `GET /api/v1/analysis/runs/{analysis_id}/evidence`
+- `POST /api/v1/investigations` (requires persisted `analysis_id` and `episode_id`; HTTP 202)
+- `GET /api/v1/investigations/{investigation_id}`
+- `GET /api/v1/investigations/{investigation_id}/results`
+- `GET /api/v1/investigations/{investigation_id}/report`
+
+Investigations load the existing persisted dataset and deterministic analysis,
+run the async agent pipeline as an in-process FastAPI background task, and
+persist job state plus the approved report on disk. Results/report endpoints
+expose only the approved report (`result.report.model_dump(mode="json")`) once
+completed. In-process execution is not durable across API restarts.
 
 Deterministic diagnostics screen PM2.5 episodes and trends, ERA5 wind/BLH/
 ventilation/stagnation indicators, and FIRMS fire proximity/overlap. Every

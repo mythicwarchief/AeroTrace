@@ -1,5 +1,5 @@
 """API routers."""
 
-from . import health, ingestion, stations
+from . import health, ingestion, investigations, stations
 
-__all__ = ["health", "ingestion", "stations"]
+__all__ = ["health", "ingestion", "investigations", "stations"]

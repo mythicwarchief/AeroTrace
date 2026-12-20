@@ -176,6 +176,15 @@ Creating an investigation is asynchronous:
 
 Persisted investigation state, including workflow status and completed results/reports, must be stored independently of the process handling the request (for example in S3 under the approved architecture). In-process execution is not durable across application restarts: work that is `queued` or `running` when the application process stops is not guaranteed to resume or complete, and implementations must not assume it survives a restart. Durable queuing (for example SQS) or a separate worker is an optional future addition, not a requirement for the initial implementation.
 
+Implementation note (investigation orchestration):
+
+- `POST /api/v1/investigations` loads an existing persisted `AnalysisResult` and its linked `InvestigationDataset` from the configured data root and validates that the episode belongs to the analysis. Investigation creation does not rerun ingestion or deterministic analysis.
+- Investigation job state is persisted with atomic writes under `data/metadata/investigation_jobs/<investigation_id>.json`. The approved report is persisted under `data/processed/investigation_reports/<investigation_id>.json`.
+- Execution uses an in-process FastAPI background task that invokes the existing async agent adapter `investigate_analysis(...)` with `LocalConfig(max_tokens=1024)`, `synthetic=False`, and the generated `investigation_id`/request `episode_id`. The job resource transitions through `queued`, `running`, and `completed` or `failed`.
+- In-process execution is **not durable across application restarts**: a job that is `queued` or `running` when the API process stops will not resume automatically and remains at its last persisted status. Durable queuing or a separate worker is not implemented in this milestone.
+- The persisted and exposed approved report is exactly `result.report.model_dump(mode="json")` from the agent pipeline (`schema_version="internal-report-v1"`). Raw drafts, unverified or rejected claims outside the approved report, and backend audit data are never persisted as the report or exposed by the API.
+- Both `GET /api/v1/investigations/{investigation_id}/results` and `GET /api/v1/investigations/{investigation_id}/report` return the persisted approved report once the investigation is `completed`. Repeated requests return the same immutable content.
+
 Allowed workflow statuses for an investigation:
 - `queued`
 - `running`
@@ -449,7 +458,8 @@ Request:
 
 ```json
 {
-  "episode_id": "episode_001",
+  "analysis_id": "analysis_20261218T172526Z_f6dc90db",
+  "episode_id": "episode_a30123ea794fc16e",
   "investigation_scope": {
     "region": "Delhi-NCR",
     "include_meteorology": true,
@@ -459,6 +469,10 @@ Request:
   }
 }
 ```
+
+- `analysis_id` is required and must identify an existing persisted `AnalysisResult` under the configured data root.
+- `episode_id` is required and must belong to the specified analysis's `episodes`.
+- `investigation_scope` is optional and recorded on the persisted investigation job. It does not rerun ingestion or deterministic analysis.
 
 Scope defaults and constraints:
 - `include_meteorology`: default `true`.
@@ -470,15 +484,32 @@ Response: HTTP 202 Accepted with `Location: /api/v1/investigations/{investigatio
 
 ```json
 {
-  "investigation_id": "inv_001",
-  "episode_id": "episode_001",
+  "investigation_id": "inv_20261217T100000Z_1a2b3c4d",
+  "analysis_id": "analysis_20261218T172526Z_f6dc90db",
+  "dataset_id": "dataset_20261218T172523Z_aefddb1a",
+  "episode_id": "episode_a30123ea794fc16e",
   "status": "queued",
   "created_at": "2026-12-17T10:00:00Z",
-  "updated_at": "2026-12-17T10:00:00Z"
+  "updated_at": "2026-12-17T10:00:00Z",
+  "started_at": null,
+  "completed_at": null,
+  "investigation_scope": {
+    "region": "Delhi-NCR",
+    "include_meteorology": true,
+    "include_transport": true,
+    "include_fire_evidence": true,
+    "include_satellite_evidence": false
+  },
+  "error": null
 }
 ```
 
 The response must not imply that the investigation has completed.
+
+Implementation errors:
+- HTTP 404 `NOT_FOUND` for an unknown analysis identifier or an invalid identifier.
+- HTTP 422 `VALIDATION_ERROR` for schema validation failures, an episode that does not belong to the analysis, or an analysis/dataset mismatch.
+- HTTP 503 `DATA_UNAVAILABLE` when the persisted analysis or its linked investigation dataset is missing or cannot be read.
 
 ### Retrieve investigation status
 
@@ -489,12 +520,15 @@ Response:
 ```json
 {
   "investigation_id": "inv_001",
+  "analysis_id": "analysis_20261218T172526Z_f6dc90db",
+  "dataset_id": "dataset_20261218T172523Z_aefddb1a",
   "episode_id": "episode_001",
   "status": "queued",
   "created_at": "2026-12-17T10:00:00Z",
   "updated_at": "2026-12-17T10:00:00Z",
   "started_at": null,
   "completed_at": null,
+  "investigation_scope": null,
   "error": null
 }
 ```
@@ -505,19 +539,19 @@ Allowed workflow statuses:
 - `completed`
 - `failed`
 
-When `status` is `failed`, `error` follows the error object shape in Section 2.2 and results/report are unavailable.
+Returns HTTP 404 `NOT_FOUND` for an unknown investigation identifier. When `status` is `failed`, `error` follows the error object shape in Section 2.2 and results/report are unavailable.
 
 ### Retrieve investigation results
 
 `GET /api/v1/investigations/{investigation_id}/results`
 
-Purpose: return structured findings, hypotheses, evidence, claims, verification metadata, coverage, and uncertainty. Available only when workflow status is `completed`.
+Purpose: return structured findings, hypotheses, evidence, claims, verification metadata, coverage, and uncertainty. Available only when workflow status is `completed`. The current implementation returns the persisted approved report described in Section 2.4 (the only approved investigation output exposed by the API). Returns HTTP 404 `NOT_FOUND` for an unknown investigation, HTTP 409 `INVESTIGATION_NOT_COMPLETE` while `queued` or `running`, HTTP 409 `INVESTIGATION_FAILED` when `failed`, and HTTP 503 `DATA_UNAVAILABLE` if the completed report file is missing or unreadable.
 
 ### Retrieve investigation report
 
 `GET /api/v1/investigations/{investigation_id}/report`
 
-Purpose: return the verified investigation report following the report schema in `docs/DATA_SCHEMA.md`. Available only when workflow status is `completed`.
+Purpose: return the verified investigation report following the report schema in `docs/DATA_SCHEMA.md`. Available only when workflow status is `completed`. The approved report response is the persisted `result.report.model_dump(mode="json")` value from the agent pipeline (currently `schema_version="internal-report-v1"`); raw drafts, unverified/rejected claims, and backend audit data are not exposed. Returns HTTP 404 `NOT_FOUND` for an unknown investigation, HTTP 409 `INVESTIGATION_NOT_COMPLETE` while `queued` or `running`, HTTP 409 `INVESTIGATION_FAILED` when `failed`, and HTTP 503 `DATA_UNAVAILABLE` if the completed report file is missing or unreadable.
 
 In the report, `supporting_evidence` and `contradictory_evidence` are arrays of canonical `evidence_id` references, not complete evidence objects. The complete evidence records remain in the investigation results `evidence` collection.
 
@@ -763,6 +797,7 @@ Do not implement speculative functionality merely because it appears in this doc
 
 ## Change log
 
+- **1.1 (2026-12-20, investigation orchestration implementation):** Documented `analysis_id` as a required request field for `POST /api/v1/investigations`, validation against persisted analysis/dataset files and analysis episodes, investigation job/report persistence, non-durable in-process background execution, and approved-report-only responses for results/report endpoints.
 - **1.1 (2026-12-17, Task 02 atmospheric integration additions):** Additively documented `GET /api/v1/environmental/coverage`, extended ingestion job types `era5`, `firms` and `atmospheric`, and deterministic analysis endpoints `POST /api/v1/analysis/runs`, `GET /api/v1/analysis/runs/{analysis_id}` and `GET /api/v1/analysis/runs/{analysis_id}/evidence`. Existing endpoint paths, required fields and response structures were not changed.
 - **1.1 (2026-12-17, backend foundation additions):** Additive documentation of endpoints implemented by the backend foundation milestone: `GET /api/v1/version`, `GET /api/v1/stations/{station_id}/sensors`, `POST /api/v1/ingestion/jobs` and `GET /api/v1/ingestion/jobs/{job_id}`; implementation note that `interval=daily` is not yet implemented. No existing endpoint paths, required fields or response structures were changed.
 - **1.1 (2026-12-17):** Separated workflow status from hypothesis outcome; made uncalibrated confidence `null`; added qualitative `evidence_strength` with methodology; defined pagination, structured errors, UTC timestamps, data freshness and coverage metadata; resolved `/health` vs `/api/v1` base path; clarified asynchronous investigations; aligned agent identifiers and scientific positioning with approved architecture decisions; removed malformed shell wrapper text.

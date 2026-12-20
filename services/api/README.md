@@ -21,6 +21,10 @@ CLI runner.
 - `POST /api/v1/analysis/runs` — run deterministic forensic analysis for a selected UTC window/region and persist the dataset and result (HTTP 201).
 - `GET /api/v1/analysis/runs/{analysis_id}` — retrieve a persisted deterministic analysis result.
 - `GET /api/v1/analysis/runs/{analysis_id}/evidence` — paginate evidence records referenced by an analysis result.
+- `POST /api/v1/investigations` — queue an asynchronous investigation for an existing persisted analysis result and episode (HTTP 202; requires `analysis_id` and `episode_id`).
+- `GET /api/v1/investigations/{investigation_id}` — retrieve persisted investigation status and error details.
+- `GET /api/v1/investigations/{investigation_id}/results` — retrieve the approved report once the investigation is completed.
+- `GET /api/v1/investigations/{investigation_id}/report` — retrieve the approved report once the investigation is completed.
 
 See `docs/API_CONTRACT.md` for payloads and `docs/DATA_SCHEMA.md` for the
 canonical observation, station, sensor and provenance schemas.
@@ -28,8 +32,9 @@ canonical observation, station, sensor and provenance schemas.
 ## Not implemented yet
 
 - `interval=daily` observation aggregation returns HTTP 400 `INVALID_REQUEST`; only `interval=hourly` (stored observations in the requested window) is available.
-- Episodes, investigations and reports endpoints defined in `docs/API_CONTRACT.md` are not implemented in this milestone. (Deterministic analysis run endpoints are implemented as of Task 02; see below.)
+- Standalone episode endpoints defined in `docs/API_CONTRACT.md` are not implemented in this milestone. (Deterministic analysis run endpoints and asynchronous investigation endpoints are implemented as of Task 02; see below.)
 - Ingestion job execution is in-process (FastAPI background task) and is not durable across restarts.
+- Investigation execution is in-process (FastAPI background task) and is not durable across restarts: work that is `queued` or `running` when the API process stops is not resumed automatically, even though job status and completed reports are persisted on disk.
 
 ## Local run
 
@@ -99,9 +104,17 @@ Additional generated data paths:
 - `processed/investigation_datasets/<dataset_id>.json` — structured investigation datasets.
 - `processed/analysis/<analysis_id>.json` — deterministic metrics, episodes, evidence and inconclusive hypothesis summaries.
 - `metadata/era5/runs/`, `metadata/firms/runs/`, `metadata/investigation_datasets/`, `metadata/analysis/runs/` — run manifests.
+- `metadata/investigation_jobs/<investigation_id>.json` — persisted asynchronous investigation job state (`queued`, `running`, `completed`, `failed`).
+- `processed/investigation_reports/<investigation_id>.json` — persisted approved report (`result.report.model_dump(mode="json")`) exposed only after completion.
 
 See `docs/DATA_SCHEMA.md` Section 14 for the unified schemas, metric list and
 the documented rationale for configurable screening thresholds.
+
+## Asynchronous investigations
+
+`POST /api/v1/investigations` requires `analysis_id` and `episode_id`. It loads the existing persisted `AnalysisResult` and linked `InvestigationDataset` (it does not rerun ingestion or deterministic analysis), verifies that `episode_id` belongs to the analysis, persists a `queued` job, and returns HTTP 202 with a `Location` header. Clients poll `GET /api/v1/investigations/{investigation_id}` until `completed` or `failed`.
+
+The job executes the async agent pipeline (`investigate_analysis`) in a FastAPI background task using the local agent configuration (`LocalConfig(max_tokens=1024)`, `synthetic=False`). Results and report endpoints return HTTP 409 `INVESTIGATION_NOT_COMPLETE` while queued/running and HTTP 409 `INVESTIGATION_FAILED` for failed jobs. On success both return the persisted approved report only; raw drafts, unverified/rejected claims outside that report, and backend audit data are never exposed. Execution is in-process and is not durable across restarts. Running an investigation requires the agent runtime dependencies in `agents/requirements.txt` and a reachable local Ollama provider.
 
 ## Tests
 

@@ -25,6 +25,12 @@ def new_job_id() -> str:
     return f"job_{stamp}_{secrets.token_hex(4)}"
 
 
+def new_investigation_id() -> str:
+    """Generate a unique investigation identifier in the agent namespace."""
+    stamp = utc_now().strftime("%Y%m%dT%H%M%SZ")
+    return f"inv_{stamp}_{secrets.token_hex(4)}"
+
+
 def sha256_json(payload: Any) -> str:
     """Return the SHA-256 of a canonical JSON encoding of ``payload``."""
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

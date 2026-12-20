@@ -114,6 +114,15 @@ class DataPaths:
     def analysis_runs_dir(self) -> Path:
         return self.metadata_dir / "analysis" / "runs"
 
+    # -- Asynchronous investigations ---------------------------------------
+    @property
+    def investigation_jobs_dir(self) -> Path:
+        return self.metadata_dir / "investigation_jobs"
+
+    @property
+    def investigation_reports_dir(self) -> Path:
+        return self.processed_dir / "investigation_reports"
+
     def observation_file(self, station_id: str) -> Path:
         return self.observations_dir / f"{station_id}.json"
 
@@ -144,6 +153,12 @@ class DataPaths:
     def analysis_manifest_file(self, analysis_id: str) -> Path:
         return self.analysis_runs_dir / f"{analysis_id}.json"
 
+    def investigation_job_file(self, investigation_id: str) -> Path:
+        return self.investigation_jobs_dir / f"{investigation_id}.json"
+
+    def investigation_report_file(self, investigation_id: str) -> Path:
+        return self.investigation_reports_dir / f"{investigation_id}.json"
+
     def relative(self, path: Path) -> str:
         """Return a POSIX-style path relative to the data root."""
         try:
@@ -168,6 +183,8 @@ class DataPaths:
             self.investigation_dataset_metadata_dir,
             self.analysis_dir,
             self.analysis_runs_dir,
+            self.investigation_jobs_dir,
+            self.investigation_reports_dir,
         ):
             directory.mkdir(parents=True, exist_ok=True)
 

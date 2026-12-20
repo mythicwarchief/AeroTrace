@@ -60,6 +60,16 @@ class ValidationFailed(ApiError):
     code = "VALIDATION_ERROR"
 
 
+class InvestigationNotComplete(ApiError):
+    status_code = 409
+    code = "INVESTIGATION_NOT_COMPLETE"
+
+
+class InvestigationFailed(ApiError):
+    status_code = 409
+    code = "INVESTIGATION_FAILED"
+
+
 class RateLimited(ApiError):
     status_code = 429
     code = "RATE_LIMITED"

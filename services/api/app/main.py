@@ -13,7 +13,7 @@ from .config import Settings, load_settings
 from .errors import register_error_handlers
 from .logging_config import configure_logging
 from .middleware import register_request_middleware
-from .routers import analysis, environmental, health, ingestion, stations
+from .routers import analysis, environmental, health, ingestion, investigations, stations
 
 logger = logging.getLogger("aerotrace.api")
 
@@ -60,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(ingestion.router)
     api.include_router(environmental.router)
     api.include_router(analysis.router)
+    api.include_router(investigations.router)
     app.include_router(api)
 
     logger.info(
